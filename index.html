@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PooPic Rater</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0d0d0d;--card:#1a1a2e;--card2:#16213e;--neon:#00f5d4;--neon2:#7b2ff7;
+--neon3:#f72585;--text:#e0e0e0;--text2:#a0a0a0;--border:#2a2a4a;
+--success:#00f5d4;--warn:#f7c948;--danger:#f72585;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+a{color:var(--neon)}
+.container{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;animation:fadeUp .4s ease both}
+.card h2{font-size:1.15rem;margin-bottom:12px;color:var(--neon);display:flex;align-items:center;gap:8px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hidden{display:none!important}
+button{cursor:pointer;border:none;border-radius:8px;padding:8px 16px;font-size:.88rem;font-weight:600;transition:all .2s}
+button:active{transform:scale(.96)}
+.btn-primary{background:var(--neon);color:#000}
+.btn-primary:hover{box-shadow:0 0 14px var(--neon)}
+.btn-secondary{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--neon)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{box-shadow:0 0 14px var(--danger)}
+.btn-small{padding:5px 10px;font-size:.78rem}
+input[type="text"],select,textarea{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 12px;font-size:.88rem;width:100%;transition:border .2s}
+input[type="text"]:focus,select:focus,textarea:focus{outline:none;border-color:var(--neon)}
+textarea{resize:vertical;min-height:40px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;gap:10px;flex-wrap:wrap}
+.toggle-row label{font-size:.85rem;color:var(--text2)}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle .slider{position:absolute;inset:0;background:#333;border-radius:24px;transition:.25s;cursor:pointer}
+.toggle .slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#888;border-radius:50%;transition:.25s}
+.toggle input:checked+.slider{background:var(--neon2)}
+.toggle input:checked+.slider::before{transform:translateX(20px);background:var(--neon)}
+header{text-align:center;padding:28px 12px 8px}
+header h1{font-size:1.9rem;background:linear-gradient(135deg,var(--neon),var(--neon2),var(--neon3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:var(--text2);font-size:.88rem;margin-top:4px}
+.upload-zone{border:2px dashed var(--border);border-radius:12px;text-align:center;padding:32px 16px;cursor:pointer;transition:border .3s,background .3s}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--neon);background:rgba(0,245,212,.04)}
+.upload-zone p{color:var(--text2);font-size:.88rem}
+.preview-wrap{position:relative;margin:12px auto;max-width:300px;text-align:center}
+.preview-wrap img{width:100%;border-radius:10px;transition:filter .3s}
+.preview-wrap img.blurred{filter:blur(18px)}
+.progress-bar-bg{background:#222;border-radius:6px;height:10px;overflow:hidden;margin:4px 0}
+.progress-bar-fill{height:100%;border-radius:6px;transition:width .6s ease}
+.score-row{margin-bottom:10px}
+.score-row .lbl{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:2px}
+.score-row .lbl span:first-child{color:var(--text)}
+.score-row .lbl span:last-child{font-weight:700}
+.score-row .desc{font-size:.75rem;color:var(--text2);margin-top:2px}
+.score-row .tip{font-size:.72rem;color:var(--warn);margin-top:1px;font-style:italic}
+.total-score{text-align:center;padding:16px 0}
+.total-score .num{font-size:3rem;font-weight:800;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.total-score .title{font-size:1.1rem;color:var(--neon3);margin-top:2px}
+.bristol-box{text-align:center;padding:10px}
+.bristol-box .type-num{font-size:2.2rem;font-weight:800;color:var(--neon2)}
+.bristol-box .type-desc{font-size:.92rem;margin:4px 0}
+.bristol-box .type-meaning{font-size:.82rem;color:var(--text2)}
+.analysis-text{font-size:.88rem;line-height:1.65;color:var(--text);margin-bottom:12px}
+.obs-list{list-style:none;padding:0}
+.obs-list li{font-size:.82rem;padding:4px 0;border-bottom:1px solid var(--border);color:var(--text2)}
+.obs-list li::before{content:'• ';color:var(--neon)}
+.accordion{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:10px}
+.accordion summary{padding:10px 14px;cursor:pointer;font-size:.85rem;background:var(--card2);color:var(--text2)}
+.accordion summary:hover{color:var(--neon)}
+.accordion .acc-body{padding:12px 14px;font-size:.82rem;line-height:1.6;color:var(--text2)}
+.lb-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.lb-table th{text-align:left;color:var(--text2);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--border)}
+.lb-table td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.lb-table tr{cursor:pointer;transition:background .15s}
+.lb-table tr:hover{background:rgba(0,245,212,.04)}
+.mini-bars{display:flex;gap:2px;align-items:flex-end;height:18px}
+.mini-bar{width:6px;border-radius:2px 2px 0 0;transition:height .3s}
+.badge{display:inline-block;font-size:.68rem;padding:1px 6px;border-radius:10px;background:var(--neon2);color:#fff;margin-left:4px}
+.badge-tag{background:var(--neon3)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:480px;width:92%;max-height:85vh;overflow-y:auto}
+.modal h3{color:var(--neon);margin-bottom:10px}
+.modal .close-btn{float:right;background:none;color:var(--text2);font-size:1.2rem}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.error-msg{color:var(--danger);font-size:.82rem;margin-top:6px}
+footer{text-align:center;padding:20px 12px;font-size:.75rem;color:#555;border-top:1px solid var(--border);margin-top:20px}
+.rescan-info{font-size:.78rem;color:var(--text2);margin-top:4px}
+.input-group{margin-bottom:10px}
+.input-group label{font-size:.82rem;color:var(--text2);display:block;margin-bottom:3px}
+.char-count{font-size:.72rem;color:var(--text2);text-align:right}
+.lb-thumb{width:28px;height:28px;border-radius:4px;object-fit:cover}
+.lb-placeholder{width:28px;height:28px;border-radius:4px;background:var(--card2);display:inline-flex;align-items:center;justify-content:center;font-size:.7rem}
+.share-canvas-wrap{text-align:center;margin:10px 0}
+.share-canvas-wrap canvas{border-radius:10px;max-width:100%}
+.metric-section{margin-bottom:14px}
+.metric-section h3{font-size:.88rem;color:var(--neon2);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.metric-row{display:flex;justify-content:space-between;font-size:.78rem;padding:3px 0;color:var(--text2)}
+.metric-row .mv{color:var(--text);font-weight:600}
+.colour-bar-wrap{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:4px 0;gap:1px}
+.colour-bar-seg{height:100%;transition:width .4s}
+.mask-thumbs{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.mask-thumbs canvas{border-radius:6px;border:1px solid var(--border);max-width:120px}
+.tip-box{background:rgba(247,37,133,.08);border:1px solid rgba(247,37,133,.2);border-radius:10px;padding:12px;margin-top:10px;font-size:.8rem;color:var(--text2)}
+.tip-box h4{color:var(--neon3);font-size:.85rem;margin-bottom:6px}
+.tip-box li{margin-bottom:3px}
+.info-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--border);color:var(--text2);font-size:.62rem;cursor:help;flex-shrink:0}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:.8rem}
+.filter-row select,.filter-row input[type="range"]{width:auto;flex:0 0 auto}
+.filter-row label{color:var(--text2);font-size:.78rem}
+.special-triggers{margin-top:6px}
+.special-triggers li{font-size:.75rem;color:var(--warn);list-style:none;padding:2px 0}
+.special-triggers li::before{content:'★ ';color:var(--neon3)}
+.conf-reasons{margin-top:4px}
+.conf-reasons span{display:inline-block;font-size:.7rem;background:rgba(247,201,72,.12);color:var(--warn);padding:1px 6px;border-radius:8px;margin:2px 2px}
+/* Checklist rating styles */
+.cat-accordion{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.cat-accordion summary{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;font-size:.88rem;font-weight:600;background:var(--card2);color:var(--text);list-style:none;transition:background .2s;min-height:42px}
+.cat-accordion summary::-webkit-details-summary-icon{display:none}
+.cat-accordion summary::marker{display:none;content:''}
+.cat-accordion[open] summary{border-bottom:1px solid var(--border)}
+.cat-accordion summary:hover{background:rgba(0,245,212,.04)}
+.cat-emoji{font-size:1.1rem}
+.cat-name{flex:1;min-width:0}
+.cat-score{font-weight:800;font-size:.9rem;white-space:nowrap;flex-shrink:0}
+.cat-bar-mini{width:60px;height:6px;background:#222;border-radius:3px;overflow:hidden;flex-shrink:0}
+.cat-bar-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.cat-subtitle{font-weight:400;font-size:.68rem;color:var(--text2);display:block;line-height:1.2}
+.cat-chevron{color:var(--text2);font-size:.7rem;transition:transform .2s;flex-shrink:0}
+.cat-accordion[open] .cat-chevron{transform:rotate(90deg)}
+.check-list{padding:8px 14px}
+.check-item{display:grid;grid-template-columns:22px 1fr auto;gap:4px 8px;padding:6px 0;font-size:.78rem;border-bottom:1px solid rgba(255,255,255,.03);align-items:baseline}
+.check-item:last-child{border-bottom:none}
+.check-icon{font-size:.82rem;text-align:center}
+.check-name{font-weight:600;color:var(--text)}
+.check-pts{font-weight:700;text-align:right;white-space:nowrap}
+.check-pts.pass{color:var(--neon)}
+.check-pts.partial{color:var(--warn)}
+.check-pts.fail{color:#555}
+.check-detail{grid-column:2/4;color:var(--text2);font-size:.72rem;margin-top:-2px}
+.monument-bonus{border:1px solid rgba(212,175,55,.45);background:linear-gradient(135deg,rgba(212,175,55,.08),rgba(180,140,20,.04))}
+.monument-bonus summary{background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(100,80,10,.08))}
+.monument-bonus summary:hover{background:rgba(212,175,55,.18)}
+.monument-bonus .cat-score{color:#d4af37!important;text-shadow:0 0 8px rgba(212,175,55,.4)}
+.monument-bonus .cat-name{color:#d4af37}
+.monument-bonus .cat-subtitle{color:rgba(212,175,55,.6)}
+.monument-bonus .check-pts.pass{color:#d4af37}
+.total-bonus{font-size:.85rem;color:#d4af37;margin-top:2px;font-weight:600}
+/* Auth styles */
+.auth-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;margin-bottom:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:.85rem}
+.auth-bar .auth-user{color:var(--neon);font-weight:600}
+.auth-bar .auth-actions{display:flex;gap:6px}
+.auth-form{max-width:320px;margin:0 auto}
+.auth-form .input-group{margin-bottom:10px}
+.auth-form input[type="password"]{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 12px;font-size:.88rem;width:100%;transition:border .2s}
+.auth-form input[type="password"]:focus{outline:none;border-color:var(--neon)}
+.auth-form .auth-toggle{font-size:.82rem;color:var(--neon);cursor:pointer;text-align:center;margin-top:8px}
+.auth-form .auth-toggle:hover{text-decoration:underline}
+.logged-in-as{font-size:.82rem;color:var(--text2);margin-bottom:6px}
+.logged-in-as strong{color:var(--neon)}
+/* Social styles */
+.like-btn{background:none;border:1px solid var(--border);color:var(--text2);border-radius:16px;padding:4px 10px;font-size:.82rem;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:4px}
+.like-btn:hover,.like-btn.liked{border-color:var(--neon3);color:var(--neon3)}
+.like-btn.liked{background:rgba(247,37,133,.1)}
+.comment-section{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+.comment-section h4{font-size:.85rem;color:var(--text2);margin-bottom:6px}
+.comment-list{max-height:200px;overflow-y:auto;margin-bottom:8px}
+.comment-item{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.comment-item .comment-user{color:var(--neon);font-weight:600;font-size:.78rem}
+.comment-item .comment-text{color:var(--text);font-size:.8rem;margin-top:2px}
+.comment-item .comment-time{color:#555;font-size:.7rem;margin-top:1px}
+.comment-form{display:flex;gap:6px;align-items:flex-end}
+.comment-form textarea{flex:1;min-height:32px;font-size:.8rem}
+.comment-form button{flex-shrink:0}
+.lb-likes{font-size:.78rem;color:var(--neon3);white-space:nowrap}
+@media(max-width:480px){
+header h1{font-size:1.5rem}
+.total-score .num{font-size:2.4rem}
+.modal{padding:16px;width:96%}
+.mask-thumbs canvas{max-width:90px}
+.lb-table{font-size:.72rem}
+.lb-table th,.lb-table td{padding:5px 3px}
+.badge{font-size:.6rem;padding:1px 4px}
+.mini-bars{height:14px}
+.mini-bar{width:4px}
+.lb-thumb,.lb-placeholder{width:22px;height:22px}
+.filter-row{font-size:.72rem;gap:4px}
+.filter-row select{font-size:.72rem;padding:4px 6px}
+.auth-bar{padding:6px 12px;font-size:.8rem}
+.comment-form{flex-direction:column}
+.comment-form button{align-self:flex-end}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div class="container" id="app">
+<header>
+<h1>PooPic Rater</h1>
+<p>The world's most important rating system</p>
+</header>
+
+<div class="card" id="authCard">
+<h2>Sign In</h2>
+<div class="auth-form">
+<div class="input-group"><label>Username</label><input type="text" id="authUsername" maxlength="18" placeholder="Choose a username"></div>
+<div class="input-group"><label>Password</label><input type="password" id="authPassword" maxlength="50" placeholder="Password"></div>
+<div id="authError" class="error-msg hidden"></div>
+<div class="btn-row" style="justify-content:center"><button class="btn-primary" id="authSubmitBtn">Sign In</button></div>
+<div class="auth-toggle" id="authToggle">Don't have an account? Register</div>
+</div>
+</div>
+
+<div class="auth-bar hidden" id="authBar">
+<span>Signed in as <span class="auth-user" id="authBarUser"></span></span>
+<div class="auth-actions"><button class="btn-secondary btn-small" id="logoutBtn">Logout</button></div>
+</div>
+
+<div class="card hidden" id="uploadCard">
+<h2>Upload Your Specimen</h2>
+<div class="upload-zone" id="dropZone">
+<p>📸 Tap to Take a Photo</p>
+<input type="file" accept="image/*" capture="environment" id="fileInput" style="display:none">
+</div>
+<div id="previewSection" class="hidden">
+<div class="preview-wrap"><img id="previewImg" alt="preview"></div>
+<div class="toggle-row"><label>Blur image in preview</label><label class="toggle"><input type="checkbox" id="blurToggle"><span class="slider"></span></label></div>
+<div class="toggle-row"><label>Hide thumbnails on leaderboard</label><label class="toggle"><input type="checkbox" id="hideThumbToggle"><span class="slider"></span></label></div>
+<div class="logged-in-as">Posting as: <strong id="postingAsUser"></strong></div>
+<div class="input-group"><label>Context (optional)</label><select id="contextSelect">
+<option value="">— None —</option>
+<optgroup label="☕ Morning Rituals">
+<option>Morning Glory</option>
+<option>Coffee Fueled</option>
+<option>The Alarm Clock</option>
+<option>Before Shower Speedrun</option>
+</optgroup>
+<optgroup label="🍔 Food Consequences">
+<option>Spicy Regret</option>
+<option>Taco Tuesday</option>
+<option>Curry Night</option>
+<option>All You Can Eat Buffet</option>
+<option>Gas Station Sushi</option>
+<option>The Food Truck Gambit</option>
+<option>Grandma's Cooking</option>
+<option>Lactose Gamble</option>
+<option>Fibre Overload</option>
+<option>Cheat Day</option>
+<option>Protein Heavy</option>
+<option>New Restaurant Review</option>
+<option>Revenge of Last Night</option>
+<option>Dodgy Kebab</option>
+<option>Bottomless Brunch</option>
+</optgroup>
+<optgroup label="🍺 Party Aftermath">
+<option>Beer Poop</option>
+<option>Hangover Dump</option>
+<option>The Morning After</option>
+<option>Festival Toilet</option>
+<option>3am Situation</option>
+<option>Pub Lunch Legacy</option>
+</optgroup>
+<optgroup label="🏋️ Fitness & Health">
+<option>Post-Workout</option>
+<option>Leg Day Aftermath</option>
+<option>Diet Day 1</option>
+<option>The Cleanse</option>
+<option>Pre-Race Nerves</option>
+<option>Meal Prep Monday</option>
+</optgroup>
+<optgroup label="✈️ Travel & Location">
+<option>The Airport Special</option>
+<option>Hotel Room Horror</option>
+<option>Camping Log</option>
+<option>Nature Called</option>
+<option>Post-Flight</option>
+<option>Jet Lag Dump</option>
+<option>Portaloo Warrior</option>
+<option>Service Station Saga</option>
+</optgroup>
+<optgroup label="💼 Workplace & Social">
+<option>Work Poop (On The Clock)</option>
+<option>Meeting Could've Been Email</option>
+<option>Boss Makes a Dollar</option>
+<option>Post-Date Emergency</option>
+<option>Nervous Poop</option>
+<option>Stress Poop</option>
+<option>Interview Prep</option>
+</optgroup>
+<optgroup label="🏆 Achievement Unlocked">
+<option>Speed Run</option>
+<option>Marathon Session</option>
+<option>The Ghost Wipe</option>
+<option>Power Move</option>
+<option>Emergency Stop</option>
+<option>Photo Worthy</option>
+<option>Called In Late For This</option>
+<option>Needed a Moment of Silence</option>
+</optgroup>
+<optgroup label="❓ Miscellaneous">
+<option>Mystery</option>
+<option>No Explanation</option>
+<option>Science Experiment</option>
+<option>Asking For a Friend</option>
+<option>First of the Day</option>
+<option>Round Two</option>
+<option>The Sequel</option>
+<option>Against Medical Advice</option>
+</optgroup>
+</select></div>
+<div class="input-group"><label>Note (optional)</label><textarea id="noteInput" maxlength="80" placeholder="Add a note…"></textarea><div class="char-count"><span id="noteCount">0</span>/80</div></div>
+<div class="btn-row">
+<button class="btn-primary" id="analyzeBtn">Analyze</button>
+<button class="btn-secondary" id="resetBtn">Reset</button>
+</div>
+<div id="uploadError" class="error-msg hidden"></div>
+</div>
+</div>
+
+<div class="card hidden" id="ratingCard">
+<h2>Rating Matrix</h2>
+<div id="scoresContainer"></div>
+<div class="total-score"><div class="num" id="totalNum">0</div><div>/ 50</div><div class="title" id="totalTitle"></div></div>
+</div>
+
+<div class="card hidden" id="bristolCard">
+<h2>Bristol Classification</h2>
+<div class="bristol-box">
+<div class="type-num" id="bristolType"></div>
+<div class="type-desc" id="bristolDesc"></div>
+<div class="type-meaning" id="bristolMeaning"></div>
+<div id="bristolConf" style="font-size:.75rem;color:var(--text2);margin-top:4px"></div>
+<p style="font-size:.72rem;color:#555;margin-top:8px">This classification is for entertainment only and is not medical advice.</p>
+</div>
+</div>
+
+<div class="card hidden" id="metricsCard">
+<h2>Advanced Metrics</h2>
+<div class="toggle-row"><label>Show Mask Preview</label><label class="toggle"><input type="checkbox" id="maskToggle"><span class="slider"></span></label></div>
+<div id="maskPreviewArea" class="mask-thumbs hidden"></div>
+<div id="metricsContainer"></div>
+<div id="retakeTips" class="tip-box hidden"></div>
+</div>
+
+<div class="card hidden" id="analysisCard">
+<h2>AI Analysis</h2>
+<div class="toggle-row"><label>Comedy Mode</label><label class="toggle"><input type="checkbox" id="comedyToggle" checked><span class="slider"></span></label></div>
+<div class="toggle-row"><label>Health Mode</label><label class="toggle"><input type="checkbox" id="healthToggle"><span class="slider"></span></label></div>
+<div id="tagsArea" class="tags-wrap"></div>
+<div class="analysis-text" id="analysisText"></div>
+<h3 style="font-size:.9rem;color:var(--neon);margin:10px 0 6px">Key Observations</h3>
+<ul class="obs-list" id="obsList"></ul>
+<div id="healthAccordion" class="accordion hidden">
+<details><summary>When to be concerned</summary>
+<div class="acc-body">
+<p>Consider seeing a healthcare professional if you experience:</p>
+<ul style="padding-left:16px;margin-top:6px">
+<li>Persistent changes in bowel habits lasting more than a few weeks</li>
+<li>Blood in stool</li>
+<li>Severe or ongoing abdominal pain</li>
+<li>Unexplained weight loss</li>
+<li>Persistent diarrhea or constipation</li>
+</ul>
+<p style="margin-top:8px">This app is for fun and does not replace professional medical advice.</p>
+</div></details>
+</div>
+</div>
+
+
+<div class="card hidden" id="submitCard">
+<div class="btn-row" style="justify-content:center;flex-wrap:wrap">
+<button class="btn-primary" id="submitLbBtn">Submit to Leaderboard</button>
+<button class="btn-secondary" id="shareCardBtn">Generate Share Card</button>
+</div>
+<div id="submitError" class="error-msg hidden"></div>
+<div id="shareCardArea" class="share-canvas-wrap hidden"></div>
+</div>
+
+<div class="card" id="leaderboardCard">
+<h2>Leaderboard</h2>
+<div class="filter-row">
+<label>Tag:</label><select id="lbTagFilter"><option value="">All</option></select>
+<label>Min:</label><input type="range" id="lbMinScore" min="0" max="50" value="0" style="width:80px"><span id="lbMinVal">0</span>
+<label>Sort:</label><select id="lbSortMode"><option value="total">Total</option><option value="special">X-Factor</option><option value="newest">Newest</option></select>
+</div>
+<div id="lbEmpty" style="text-align:center;color:var(--text2);font-size:.85rem;padding:12px">No entries yet. Be the first!</div>
+<table class="lb-table hidden" id="lbTable">
+<thead><tr><th>#</th><th></th><th>User</th><th>Score</th><th>Cats</th><th>❤️</th><th>When</th></tr></thead>
+<tbody id="lbBody"></tbody>
+</table>
+<div class="btn-row" style="margin-top:12px">
+<button class="btn-secondary btn-small" id="exportLbBtn">Export JSON</button>
+<button class="btn-secondary btn-small" id="importLbBtn">Import JSON</button>
+<input type="file" accept=".json" id="importLbFile" style="display:none">
+</div>
+</div>
+
+<footer>For entertainment purposes only. Not medical advice. PooPic Rater is a joke app. Please consult a healthcare professional for any real concerns.</footer>
+</div>
+
+<div class="modal-overlay hidden" id="modalOverlay">
+<div class="modal" id="modal">
+<button class="close-btn" id="modalClose">&times;</button>
+<div id="modalContent"></div>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== Supabase Config ===== */
+const SUPABASE_URL='https://ongrdnuvcstpyorspfst.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uZ3JkbnV2Y3N0cHlvcnNwZnN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyMzU3NzIsImV4cCI6MjA4NzgxMTc3Mn0.vHdQoF654R69OFHDIJ-CG5f0WuXzDccj7uQPLWY7KE4';
+
+/* ===== Database Layer (Supabase) ===== */
+const DB={
+client:null,ready:false,
+init(){
+try{
+if(SUPABASE_URL==='PASTE_HERE'){console.warn('⚠️ Supabase not configured — running in offline/localStorage mode');return}
+this.client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+this.ready=true;
+console.log('🟢 Supabase connected');
+}catch(e){console.error('Supabase init failed:',e);this.ready=false}
+},
+
+/* --- Users --- */
+async getUser(username){
+if(!this.ready)return null;
+const{data,error}=await this.client.from('users').select('*').eq('username_lower',username.toLowerCase()).maybeSingle();
+if(error){console.error(error);return null}
+return data?{username:data.username,passwordHash:data.password_hash}:null;
+},
+async createUser(username,passwordHash){
+if(!this.ready)return;
+const{error}=await this.client.from('users').insert({username,username_lower:username.toLowerCase(),password_hash:passwordHash});
+if(error)throw error;
+},
+
+/* --- Leaderboard --- */
+_toRow(e){return{id:e.id,username:e.username,timestamp:e.timestamp,total_score:e.totalScore,monument_bonus:e.monumentBonus||0,category_scores:e.categoryScores,context:e.context||null,note:e.note||null,thumbnail_url:e.thumbnail||null,tags:e.tags||[],confidence:e.confidence,bristol:e.bristol,likes:e.likes||[],comments:e.comments||[]}},
+_fromRow(r){return{id:r.id,username:r.username,timestamp:r.timestamp,totalScore:r.total_score,monumentBonus:r.monument_bonus||0,categoryScores:r.category_scores,context:r.context,note:r.note,thumbnail:r.thumbnail_url,tags:r.tags||[],confidence:r.confidence,bristol:r.bristol,likes:r.likes||[],comments:r.comments||[]}},
+
+async addEntry(entry){
+if(!this.ready)return;
+const{error}=await this.client.from('leaderboard').insert(this._toRow(entry));
+if(error)throw error;
+},
+async updateEntry(id,data){
+if(!this.ready)return;
+const mapped={};
+if('likes' in data)mapped.likes=data.likes;
+if('comments' in data)mapped.comments=data.comments;
+const{error}=await this.client.from('leaderboard').update(mapped).eq('id',id);
+if(error)throw error;
+},
+async getAllEntries(){
+if(!this.ready)return[];
+const{data,error}=await this.client.from('leaderboard').select('*').order('timestamp',{ascending:false});
+if(error){console.error(error);return[]}
+return(data||[]).map(r=>this._fromRow(r));
+},
+listenLeaderboard(callback){
+if(!this.ready)return null;
+/* Initial fetch */
+this.getAllEntries().then(callback);
+/* Real-time subscription for inserts, updates, deletes */
+return this.client.channel('lb-realtime').on('postgres_changes',{event:'*',schema:'public',table:'leaderboard'},()=>{
+this.getAllEntries().then(callback);
+}).subscribe();
+},
+
+/* --- Storage (thumbnails) --- */
+async uploadThumbnail(id,dataUrl){
+if(!this.ready||!dataUrl)return null;
+try{
+const res=await fetch(dataUrl);const blob=await res.blob();
+const{error}=await this.client.storage.from('thumbnails').upload(id+'.jpg',blob,{contentType:'image/jpeg',upsert:true});
+if(error){console.error('Thumb upload:',error);return dataUrl}
+const{data}=this.client.storage.from('thumbnails').getPublicUrl(id+'.jpg');
+return data.publicUrl;
+}catch(e){console.error('Thumb upload failed:',e);return dataUrl}
+}
+};
+
+/* ===== CV Engine ===== */
+const CV={
+ANALYSIS_MAX:512,
+
+loadImage(src){
+return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=src});
+},
+
+downscale(img,maxDim){
+let w=img.width,h=img.height;
+if(Math.max(w,h)>maxDim){const r=maxDim/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}
+const c=document.createElement('canvas');c.width=w;c.height=h;
+const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);
+return{canvas:c,ctx,w,h,data:ctx.getImageData(0,0,w,h)};
+},
+
+getROI(imgData,w,h){
+const margin=0.2;
+const x0=Math.floor(w*margin),y0=Math.floor(h*margin);
+const x1=Math.floor(w*(1-margin)),y1=Math.floor(h*(1-margin));
+const rw=x1-x0,rh=y1-y0;
+const c=document.createElement('canvas');c.width=rw;c.height=rh;
+const ctx=c.getContext('2d');
+const src=imgData.data;
+const dst=ctx.createImageData(rw,rh);
+for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
+const si=((y+y0)*w+(x+x0))*4;
+const di=(y*rw+x)*4;
+dst.data[di]=src[si];dst.data[di+1]=src[si+1];dst.data[di+2]=src[si+2];dst.data[di+3]=255;
+}
+ctx.putImageData(dst,0,0);
+return{canvas:c,ctx,w:rw,h:rh,data:dst};
+},
+
+rgb2hsv(r,g,b){
+r/=255;g/=255;b/=255;
+const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+let h=0,s=mx===0?0:d/mx,v=mx;
+if(d!==0){
+if(mx===r)h=((g-b)/d+(g<b?6:0))/6;
+else if(mx===g)h=((b-r)/d+2)/6;
+else h=((r-g)/d+4)/6;
+}
+return[h*360,s,v];
+},
+
+grayscale(data,w,h){
+const g=new Float32Array(w*h);
+const d=data.data;
+for(let i=0;i<w*h;i++){
+g[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+}
+return g;
+},
+
+computeHueDistribution(data,w,h){
+const d=data.data;const n=w*h;
+const bins={brown:0,yellow:0,green:0,dark:0,red:0,other:0};
+let totalCounted=0;
+for(let i=0;i<n;i++){
+const r=d[i*4],g=d[i*4+1],b=d[i*4+2];
+const[hue,sat,val]=this.rgb2hsv(r,g,b);
+totalCounted++;
+if(val<0.15){bins.dark++;continue}
+if(sat<0.1){bins.other++;continue}
+if((hue>=10&&hue<45)&&sat>0.2&&val>0.15)bins.brown++;
+else if(hue>=45&&hue<70)bins.yellow++;
+else if(hue>=70&&hue<170)bins.green++;
+else if(hue<10||hue>=340)bins.red++;
+else bins.other++;
+}
+const pct={};
+for(const k in bins)pct[k]=totalCounted?+(bins[k]/totalCounted*100).toFixed(1):0;
+return pct;
+},
+
+computeBrightnessStats(gray,n){
+const sorted=[...gray].sort((a,b)=>a-b);
+const mean=gray.reduce((a,b)=>a+b,0)/n;
+const p10=sorted[Math.floor(n*0.1)];
+const p50=sorted[Math.floor(n*0.5)];
+const p90=sorted[Math.floor(n*0.9)];
+let nearBlack=0,nearWhite=0,nearBright=0;
+for(let i=0;i<n;i++){if(gray[i]<25)nearBlack++;if(gray[i]>230)nearWhite++;if(gray[i]>160)nearBright++}
+return{mean:+mean.toFixed(1),p10:+p10.toFixed(1),p50:+p50.toFixed(1),p90:+p90.toFixed(1),
+pctBlack:+(nearBlack/n*100).toFixed(1),pctWhite:+(nearWhite/n*100).toFixed(1),pctBright:+(nearBright/n*100).toFixed(1)};
+},
+
+computeSaturationStats(data,w,h){
+const d=data.data;const n=w*h;
+let sum=0;const vals=new Float32Array(n);
+for(let i=0;i<n;i++){
+const[,s]=this.rgb2hsv(d[i*4],d[i*4+1],d[i*4+2]);
+vals[i]=s;sum+=s;
+}
+const mean=sum/n;
+let variance=0;
+for(let i=0;i<n;i++)variance+=(vals[i]-mean)*(vals[i]-mean);
+variance/=n;
+return{mean:+mean.toFixed(3),std:+Math.sqrt(variance).toFixed(3)};
+},
+
+computeEdgeMetrics(gray,w,h){
+const mag=new Float32Array(w*h);
+const dir=new Float32Array(w*h);
+for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+const gx=-gray[(y-1)*w+(x-1)]-2*gray[y*w+(x-1)]-gray[(y+1)*w+(x-1)]
++gray[(y-1)*w+(x+1)]+2*gray[y*w+(x+1)]+gray[(y+1)*w+(x+1)];
+const gy=-gray[(y-1)*w+(x-1)]-2*gray[(y-1)*w+x]-gray[(y-1)*w+(x+1)]
++gray[(y+1)*w+(x-1)]+2*gray[(y+1)*w+x]+gray[(y+1)*w+(x+1)];
+const m=Math.sqrt(gx*gx+gy*gy);
+mag[y*w+x]=m;
+dir[y*w+x]=Math.atan2(gy,gx);
+}
+const thresh=80;let edgeCount=0;
+const n=(w-2)*(h-2);
+const dirBins=new Float32Array(8);
+for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+if(mag[y*w+x]>thresh){
+edgeCount++;
+let a=dir[y*w+x];if(a<0)a+=Math.PI*2;
+const bin=Math.min(7,Math.floor(a/(Math.PI*2)*8));
+dirBins[bin]++;
+}
+}
+const edgeDensity=+(edgeCount/n*100).toFixed(1);
+let entropy=0;
+if(edgeCount>0){
+for(let i=0;i<8;i++){
+const p=dirBins[i]/edgeCount;
+if(p>0)entropy-=p*Math.log2(p);
+}
+}
+return{edgeDensity,orientEntropy:+entropy.toFixed(2),mag};
+},
+
+computeLaplacianVariance(gray,w,h){
+let sum=0,sum2=0,count=0;
+for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+const lap=gray[(y-1)*w+x]+gray[(y+1)*w+x]+gray[y*w+(x-1)]+gray[y*w+(x+1)]-4*gray[y*w+x];
+sum+=lap;sum2+=lap*lap;count++;
+}
+const mean=sum/count;
+return+(sum2/count-mean*mean).toFixed(1);
+},
+
+segmentBlob(data,w,h){
+const d=data.data;const mask=new Uint8Array(w*h);
+for(let i=0;i<w*h;i++){
+const r=d[i*4],g=d[i*4+1],b=d[i*4+2];
+const[hue,sat,val]=this.rgb2hsv(r,g,b);
+let isBlob=false;
+/* Skip extremes: pure black / glare / white porcelain */
+if(val<=0.04||val>=0.95){mask[i]=0;continue}
+if(val>=0.82&&sat<0.10){mask[i]=0;continue}
+/* T1: Very dark (submerged, deep colour) */
+if(val<0.35&&val>0.04){if(sat>0.05||sat<0.20)isBlob=true}
+/* T2: Brown/orange H:5-50° — core poo range, adaptive sat floor */
+if(!isBlob&&hue>=5&&hue<50){
+const ms=val<0.50?0.10:val<0.65?0.14:val<0.78?0.20:0.34;
+if(sat>=ms&&val<0.88)isBlob=true}
+/* T3: Yellow/amber H:40-70° — corn, bile, light stool */
+if(!isBlob&&hue>=40&&hue<70){
+const ms=val<0.50?0.10:val<0.70?0.18:val<0.85?0.28:0.45;
+if(sat>=ms&&val<0.92)isBlob=true}
+/* T4: Green H:60-170° — bile, food colouring, infection */
+if(!isBlob&&hue>=60&&hue<170){
+const ms=val<0.40?0.10:val<0.60?0.18:0.28;
+if(sat>=ms&&val<0.78)isBlob=true}
+/* T5: Red H:0-8° or 330-360° — blood, red food */
+if(!isBlob&&(hue<8||hue>=330)){
+const ms=val<0.50?0.10:val<0.70?0.22:0.35;
+if(sat>=ms&&val<0.85)isBlob=true}
+mask[i]=isBlob?1:0;
+}
+this.morphClose(mask,w,h,3);
+this.morphOpen(mask,w,h,2);
+return mask;
+},
+
+morphClose(mask,w,h,r){
+const tmp=new Uint8Array(w*h);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+let v=0;
+for(let dy=-r;dy<=r&&!v;dy++)for(let dx=-r;dx<=r&&!v;dx++){
+const ny=y+dy,nx=x+dx;
+if(ny>=0&&ny<h&&nx>=0&&nx<w&&mask[ny*w+nx])v=1;
+}
+tmp[y*w+x]=v;
+}
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+let v=1;
+for(let dy=-r;dy<=r&&v;dy++)for(let dx=-r;dx<=r&&v;dx++){
+const ny=y+dy,nx=x+dx;
+if(ny>=0&&ny<h&&nx>=0&&nx<w){if(!tmp[ny*w+nx])v=0}else v=0;
+}
+mask[y*w+x]=v;
+}
+},
+
+morphOpen(mask,w,h,r){
+const tmp=new Uint8Array(w*h);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+let v=1;
+for(let dy=-r;dy<=r&&v;dy++)for(let dx=-r;dx<=r&&v;dx++){
+const ny=y+dy,nx=x+dx;
+if(ny>=0&&ny<h&&nx>=0&&nx<w){if(!mask[ny*w+nx])v=0}else v=0;
+}
+tmp[y*w+x]=v;
+}
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+let v=0;
+for(let dy=-r;dy<=r&&!v;dy++)for(let dx=-r;dx<=r&&!v;dx++){
+const ny=y+dy,nx=x+dx;
+if(ny>=0&&ny<h&&nx>=0&&nx<w&&tmp[ny*w+nx])v=1;
+}
+mask[y*w+x]=v;
+}
+},
+
+connectedComponents(mask,w,h){
+const labels=new Int32Array(w*h);
+let nextLabel=1;
+const sizes=[];
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+if(mask[y*w+x]&&!labels[y*w+x]){
+let area=0;
+const stack=[[x,y]];
+labels[y*w+x]=nextLabel;
+const pts=[];
+while(stack.length){
+const[cx,cy]=stack.pop();
+area++;pts.push([cx,cy]);
+const nb=[[cx-1,cy],[cx+1,cy],[cx,cy-1],[cx,cy+1]];
+for(const[nx,ny]of nb){
+if(nx>=0&&nx<w&&ny>=0&&ny<h&&mask[ny*w+nx]&&!labels[ny*w+nx]){
+labels[ny*w+nx]=nextLabel;stack.push([nx,ny]);
+}
+}
+}
+sizes.push({label:nextLabel,area,pts});
+nextLabel++;
+}
+}
+return{labels,components:sizes};
+},
+
+computeShapeDescriptors(pts){
+if(!pts||pts.length<4)return{aspectRatio:1,circularity:0,fillRatio:0,elongation:1};
+let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+for(const[x,y]of pts){
+if(x<minX)minX=x;if(x>maxX)maxX=x;
+if(y<minY)minY=y;if(y>maxY)maxY=y;
+}
+const bw=maxX-minX+1,bh=maxY-minY+1;
+const aspectRatio=bh>0?+(bw/bh).toFixed(2):1;
+const elongation=+Math.max(aspectRatio,1/aspectRatio).toFixed(2);
+const area=pts.length;
+const fillRatio=+(area/(bw*bh)).toFixed(2);
+
+const boundary=new Set();
+const ptSet=new Set(pts.map(p=>p[0]+','+p[1]));
+for(const[x,y]of pts){
+const nb=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]];
+for(const[nx,ny]of nb){
+if(!ptSet.has(nx+','+ny)){boundary.add(x+','+y);break}
+}
+}
+const perimeter=boundary.size;
+const circularity=perimeter>0?+Math.min(1,(4*Math.PI*area)/(perimeter*perimeter)).toFixed(2):0;
+return{aspectRatio,circularity,fillRatio,elongation,perimeter,bw,bh};
+},
+
+computeGlossProxy(data,mask,w,h){
+const d=data.data;let hlCount=0,blobCount=0;
+for(let i=0;i<w*h;i++){
+if(!mask[i])continue;
+blobCount++;
+const[,s,v]=this.rgb2hsv(d[i*4],d[i*4+1],d[i*4+2]);
+if(v>0.85&&s<0.15)hlCount++;
+}
+const density=blobCount>0?+(hlCount/blobCount*100).toFixed(1):0;
+return{highlightDensity:density,highlightCount:hlCount};
+},
+
+computeHeterogeneity(data,mask,w,h){
+const d=data.data;
+let sumH=0,sumS=0,sumH2=0,sumS2=0,count=0;
+for(let i=0;i<w*h;i++){
+if(!mask[i])continue;
+const[hue,sat]=this.rgb2hsv(d[i*4],d[i*4+1],d[i*4+2]);
+sumH+=hue;sumS+=sat;sumH2+=hue*hue;sumS2+=sat*sat;count++;
+}
+if(count<10)return{hueVar:0,satVar:0,label:'Unknown'};
+const hVar=sumH2/count-(sumH/count)*(sumH/count);
+const sVar=sumS2/count-(sumS/count)*(sumS/count);
+const combined=Math.sqrt(hVar)+sVar*1000;
+let label='Uniform';
+if(combined>80)label='Marbled';
+else if(combined>30)label='Mixed';
+return{hueVar:+hVar.toFixed(1),satVar:+sVar.toFixed(4),label,combined:+combined.toFixed(1)};
+},
+
+computePhotoQuality(brightness,satStats,edgeMetrics,lapVar){
+let score=10;const reasons=[];
+if(brightness.pctBlack>30){score-=3;reasons.push('Underexposed')}
+else if(brightness.pctBlack>15){score-=1.5;reasons.push('Slightly dark')}
+if(brightness.pctWhite>20){score-=3;reasons.push('Overexposed')}
+else if(brightness.pctWhite>10){score-=1.5;reasons.push('Slightly bright')}
+if(lapVar<50){score-=3;reasons.push('Blurry')}
+else if(lapVar<150){score-=1;reasons.push('Slightly soft')}
+if(edgeMetrics.edgeDensity<1&&lapVar<80){score-=1;reasons.push('Motion blur likely')}
+if(satStats.mean<0.05){score-=1;reasons.push('Washed out')}
+score=Math.max(0,Math.min(10,Math.round(score)));
+let label='Good';
+if(score<4)label='Poor';else if(score<7)label='OK';
+return{score,label,reasons};
+},
+
+computeConfidence(mask,w,h,roiArea,photoQ,cropVariances){
+let score=10;const reasons=[];
+let blobArea=0;
+for(let i=0;i<w*h;i++)if(mask[i])blobArea++;
+const blobRatio=blobArea/roiArea;
+if(blobRatio<0.03){score-=4;reasons.push('Subject too small or not detected')}
+else if(blobRatio<0.08){score-=2;reasons.push('Small subject area')}
+if(blobRatio>0.85){score-=2;reasons.push('Background interference likely')}
+if(photoQ.score<4){score-=2;reasons.push('Poor photo quality')}
+else if(photoQ.score<7){score-=1;reasons.push('Moderate photo quality')}
+if(cropVariances&&cropVariances>15){score-=2;reasons.push('Unstable segmentation')}
+else if(cropVariances&&cropVariances>8){score-=1;reasons.push('Some segmentation variance')}
+score=Math.max(0,Math.min(10,Math.round(score)));
+let label='High';
+if(score<4)label='Low';else if(score<7)label='Medium';
+return{score,label,reasons};
+},
+
+runCropStability(data,w,h){
+const shifts=[[0,0],[-Math.floor(w*0.05),0],[Math.floor(w*0.05),0]];
+const areas=[];
+for(const[dx,dy]of shifts){
+const shifted=new ImageData(w,h);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+const sx=x+dx,sy=y+dy;
+const di=(y*w+x)*4;
+if(sx>=0&&sx<w&&sy>=0&&sy<h){
+const si=(sy*w+sx)*4;
+shifted.data[di]=data.data[si];shifted.data[di+1]=data.data[si+1];
+shifted.data[di+2]=data.data[si+2];shifted.data[di+3]=255;
+}
+}
+const mask=this.segmentBlob(shifted,w,h);
+let a=0;for(let i=0;i<w*h;i++)if(mask[i])a++;
+areas.push(a);
+}
+const mean=areas.reduce((a,b)=>a+b,0)/areas.length;
+let variance=0;
+for(const a of areas)variance+=(a-mean)*(a-mean);
+variance=Math.sqrt(variance/areas.length);
+return+(variance/(mean||1)*100).toFixed(1);
+},
+
+async analyze(imgSrc){
+const img=await this.loadImage(imgSrc);
+const full=this.downscale(img,this.ANALYSIS_MAX);
+const roi=this.getROI(full.data,full.w,full.h);
+const gray=this.grayscale(roi.data,roi.w,roi.h);
+const hue=this.computeHueDistribution(roi.data,roi.w,roi.h);
+const brightness=this.computeBrightnessStats(gray,roi.w*roi.h);
+const satStats=this.computeSaturationStats(roi.data,roi.w,roi.h);
+const edgeMetrics=this.computeEdgeMetrics(gray,roi.w,roi.h);
+const lapVar=this.computeLaplacianVariance(gray,roi.w,roi.h);
+const mask=this.segmentBlob(roi.data,roi.w,roi.h);
+const cc=this.connectedComponents(mask,roi.w,roi.h);
+const minBlobArea=roi.w*roi.h*0.002;
+const sigBlobs=cc.components.filter(c=>c.area>=minBlobArea).sort((a,b)=>b.area-a.area);
+const largest=sigBlobs[0]||null;
+const shape=largest?this.computeShapeDescriptors(largest.pts):{aspectRatio:1,circularity:0,fillRatio:0,elongation:1};
+let totalBlobArea=0;for(const b of sigBlobs)totalBlobArea+=b.area;
+const fragRatio=largest?+(totalBlobArea/largest.area).toFixed(2):0;
+const gloss=this.computeGlossProxy(roi.data,mask,roi.w,roi.h);
+const hetero=this.computeHeterogeneity(roi.data,mask,roi.w,roi.h);
+const photoQ=this.computePhotoQuality(brightness,satStats,edgeMetrics,lapVar);
+const cropVar=this.runCropStability(roi.data,roi.w,roi.h);
+const roiArea=roi.w*roi.h;
+const confidence=this.computeConfidence(mask,roi.w,roi.h,roiArea,photoQ,cropVar);
+
+/* Surround brightness: brightness of NON-mask pixels (water/porcelain around specimen) */
+let surrSum=0,surrCount=0,surrBright=0;
+for(let i=0;i<roiArea;i++){
+if(!mask[i]){surrSum+=gray[i];surrCount++;if(gray[i]>140)surrBright++}
+}
+const surround={
+mean:surrCount>0?+(surrSum/surrCount).toFixed(1):0,
+pctBright:surrCount>0?+(surrBright/surrCount*100).toFixed(1):0,
+count:surrCount,
+pctOfROI:+(surrCount/roiArea*100).toFixed(1)
+};
+
+return{
+hue,brightness,satStats,edgeMetrics,lapVar,
+mask,roi,surround,
+blobCount:sigBlobs.length,fragRatio,largestArea:largest?largest.area:0,totalBlobArea,
+shape,gloss,hetero,photoQ,confidence,
+roiW:roi.w,roiH:roi.h,roiArea,
+roiCanvas:roi.canvas
+};
+}
+};
+
+/* ===== Scoring Engine (Weighted Checklist) ===== */
+const CHECKLIST={
+Volume:{max:12,emoji:'\ud83d\udcaa',label:'Size is Everything',checks:[
+{name:'Absolute Unit',max:3,fn(m){const v=m.roiArea>0?m.largestArea/m.roiArea:0;
+if(v>=0.35)return{e:3,d:`${(v*100).toFixed(1)}% of frame — massive`};
+if(v>=0.20)return{e:2,d:`${(v*100).toFixed(1)}% of frame — solid`};
+if(v>=0.10)return{e:1,d:`${(v*100).toFixed(1)}% of frame — modest`};
+return{e:0,d:`${(v*100).toFixed(1)}% of frame — tiny`}}},
+{name:'Frame Filler',max:3,fn(m){const totalArea=m.totalBlobArea||m.largestArea;
+const v=m.roiArea>0?totalArea/m.roiArea:0;
+if(v>=0.40)return{e:3,d:`${(v*100).toFixed(1)}% total coverage — domination`};
+if(v>=0.25)return{e:2,d:`${(v*100).toFixed(1)}% total coverage — impressive`};
+if(v>=0.12)return{e:1,d:`${(v*100).toFixed(1)}% total coverage — present`};
+return{e:0,d:`${(v*100).toFixed(1)}% total coverage — barely there`}}},
+{name:'Confident Mass',max:2,fn(m){const v=m.confidence.score;
+if(v>=7)return{e:2,d:`Confidence ${v}/10 — unmistakable`};
+if(v>=4)return{e:1,d:`Confidence ${v}/10 — probable`};
+return{e:0,d:`Confidence ${v}/10 — questionable`}}},
+{name:'Thicc Boy',max:2,fn(m){const v=m.shape.fillRatio;
+if(v>=0.70)return{e:2,d:`Fill ratio ${v} — absolute chonk`};
+if(v>=0.50)return{e:1,d:`Fill ratio ${v} — decent girth`};
+return{e:0,d:`Fill ratio ${v} — skinny`}}},
+{name:'Multi-Load',max:2,fn(m){const totalArea=m.totalBlobArea||m.largestArea;
+const ratio=m.roiArea>0?totalArea/m.roiArea:0;
+if(m.blobCount>=3&&ratio>=0.15)return{e:2,d:`${m.blobCount} blobs at ${(ratio*100).toFixed(1)}% — loaded`};
+if(m.blobCount>=2&&ratio>=0.10)return{e:1,d:`${m.blobCount} blobs at ${(ratio*100).toFixed(1)}%`};
+return{e:0,d:`${m.blobCount} blob(s) — single drop`}}}
+]},
+Carnage:{max:10,emoji:'\ud83d\udca5',label:'Splatter & Destruction',checks:[
+{name:'Splatter Zone',max:3,fn(m){const v=m.blobCount;
+if(v>=5)return{e:3,d:`${v} blobs — absolute carnage`};
+if(v>=3)return{e:2,d:`${v} blobs — messy`};
+if(v>=2)return{e:1,d:`${v} blobs — some spread`};
+return{e:0,d:`${v} blob — too clean`}}},
+{name:'Spread Pattern',max:2,fn(m){const v=m.fragRatio;
+if(v>=3.0)return{e:2,d:`Frag ratio ${v} — everywhere`};
+if(v>=1.5)return{e:1,d:`Frag ratio ${v} — some spread`};
+return{e:0,d:`Frag ratio ${v} — contained`}}},
+{name:'Edge Mayhem',max:2,fn(m){const v=m.edgeMetrics.edgeDensity;
+if(v>=20)return{e:2,d:`${v}% edge density — chaotic`};
+if(v>=12)return{e:1,d:`${v}% edge density — rough`};
+return{e:0,d:`${v}% edge density — smooth`}}},
+{name:'Irregular Shape',max:2,fn(m){const v=m.shape.circularity;
+if(v<0.15)return{e:2,d:`Circularity ${v} — wildly irregular`};
+if(v<0.25)return{e:1,d:`Circularity ${v} — irregular`};
+return{e:0,d:`Circularity ${v} — too neat`}}},
+{name:'Chaos Combo',max:1,fn(m){
+if(m.edgeMetrics.edgeDensity>=15&&m.blobCount>=3)return{e:1,d:`Edges ${m.edgeMetrics.edgeDensity}% + ${m.blobCount} blobs — pure chaos`};
+return{e:0,d:'No chaos combo triggered'}}}
+]},
+'Colour Chaos':{max:8,emoji:'\ud83c\udfa8',label:'Chromatic Anarchy',checks:[
+{name:'The Green Goblin',max:2,fn(m){const v=m.hue.green;
+if(v>=20)return{e:2,d:`${v}% green — alarming`};
+if(v>=10)return{e:1,d:`${v}% green — tinted`};
+return{e:0,d:`${v}% green — boring`}}},
+{name:'Crimson Tide',max:2,fn(m){const v=m.hue.red;
+if(v>=10)return{e:2,d:`${v}% red — dramatic`};
+if(v>=5)return{e:1,d:`${v}% red — noticeable`};
+return{e:0,d:`${v}% red — standard`}}},
+{name:'Void Walker',max:1,fn(m){const v=m.hue.dark;
+if(v>=30)return{e:1,d:`${v}% dark — abyss-like`};
+return{e:0,d:`${v}% dark — visible`}}},
+{name:'Vivid Spectrum',max:2,fn(m){const v=m.satStats.mean;
+if(v>=0.20)return{e:2,d:`Saturation ${(v*100).toFixed(1)}% — vivid`};
+if(v>=0.12)return{e:1,d:`Saturation ${(v*100).toFixed(1)}% — colourful`};
+return{e:0,d:`Saturation ${(v*100).toFixed(1)}% — washed out`}}},
+{name:'Colour Clash',max:1,fn(m){const v=m.hetero.label;
+if(v==='Marbled'||v==='Mixed')return{e:1,d:`${v} pattern detected`};
+return{e:0,d:'Uniform — no clash'}}}
+]},
+'Splash Zone':{max:8,emoji:'\ud83d\udca6',label:'Water Breach',checks:[
+{name:'The Breach',max:3,fn(m){const s=m.surround||{};const sMean=s.mean||0;const sBright=s.pctBright||0;
+const blobRatio=m.roiArea>0?m.largestArea/m.roiArea:0;
+/* Breach = big specimen + visible water/porcelain around it */
+if(blobRatio>=0.15&&sMean>=90&&sBright>=15)return{e:3,d:`${(blobRatio*100).toFixed(0)}% blob + ${sBright}% bright surround (mean ${sMean}) — BREACHING THE WATERLINE`};
+if(blobRatio>=0.10&&(sMean>=80||sBright>=10))return{e:2,d:`${(blobRatio*100).toFixed(0)}% blob + surround ${sMean} mean — rising above water`};
+if(sMean>=80||sBright>=8)return{e:1,d:`Surround mean ${sMean}, ${sBright}% bright — water detected`};
+return{e:0,d:`Surround mean ${sMean}, ${sBright}% bright — dry environment`}}},
+{name:'Toilet Detected',max:2,fn(m){const s=m.surround||{};const sMean=s.mean||0;const sBright=s.pctBright||0;
+const surrPct=s.pctOfROI||0;
+/* High surround brightness + surround exists (not all mask) = toilet environment */
+if(sMean>=100&&surrPct>=30)return{e:2,d:`Surround ${sMean} mean, ${surrPct}% non-mask — bright porcelain bowl`};
+if(sMean>=80||sBright>=12)return{e:1,d:`Surround ${sMean} mean — indoor plumbing likely`};
+return{e:0,d:`Surround ${sMean} mean — dark or no bowl visible`}}},
+{name:'Surface Moisture',max:2,fn(m){const v=m.gloss.highlightDensity;const s=m.surround||{};
+if(v>=5||s.pctBright>=25)return{e:2,d:`${v}% gloss, ${s.pctBright||0}% bright surround — glistening`};
+if(v>=2||s.pctBright>=10)return{e:1,d:`${v}% gloss, ${s.pctBright||0}% bright surround — moist`};
+return{e:0,d:`${v}% gloss — matte`}}},
+{name:'Bowl Domination',max:1,fn(m){const s=m.surround||{};const surrPct=s.pctOfROI||100;
+/* If specimen fills most of the ROI, surround is small = dominating the bowl */
+if(surrPct<=55&&s.mean>=70)return{e:1,d:`Only ${surrPct}% surround left — specimen owns the bowl`};
+return{e:0,d:`${surrPct}% surround — bowl has room`}}}
+]},
+'Surface Horror':{max:7,emoji:'\ud83e\udda0',label:'Texture Terror',checks:[
+{name:'Rough Terrain',max:2,fn(m){const v=m.edgeMetrics.edgeDensity;
+if(v>=15)return{e:2,d:`${v}% edge density — gnarly surface`};
+if(v>=8)return{e:1,d:`${v}% edge density — some texture`};
+return{e:0,d:`${v}% edge density — too smooth`}}},
+{name:'Directional Chaos',max:2,fn(m){const v=m.edgeMetrics.orientEntropy;
+if(v>=2.0)return{e:2,d:`${v} bits entropy — random mess`};
+if(v>=1.2)return{e:1,d:`${v} bits entropy — some variety`};
+return{e:0,d:`${v} bits entropy — boring`}}},
+{name:'Marbled Madness',max:2,fn(m){const v=m.hetero.label;
+if(v==='Marbled')return{e:2,d:'Marbled pattern — like cursed wagyu'};
+if(v==='Mixed')return{e:1,d:'Mixed pattern — getting interesting'};
+return{e:0,d:'Uniform — plain'}}},
+{name:'Sharp Evidence',max:1,fn(m){const v=m.lapVar;
+if(v>=200)return{e:1,d:`Sharpness ${v} — crystal clear documentation`};
+return{e:0,d:`Sharpness ${v} — blurry evidence`}}}
+]},
+'X-Factor':{max:5,emoji:'\u2b50',label:'Bonus Filth',checks:[
+{name:'Multi-Colour Nightmare',max:2,fn(m){const unusual=[m.hue.green,m.hue.red];
+const hasUnusual=unusual.some(b=>b>=8);
+const allBins=[m.hue.brown,m.hue.green,m.hue.red,m.hue.dark,m.hue.yellow];
+const count=allBins.filter(b=>b>=8).length;
+if(hasUnusual&&count>=3)return{e:2,d:`${count} colour bins >=8% inc. abnormal — rainbow of horror`};
+if(hasUnusual&&count>=2)return{e:1,d:`${count} colour bins >=8% inc. abnormal — duo-tone chaos`};
+if(count>=4)return{e:1,d:`${count} bins active but no abnormal colours — mild chaos`};
+return{e:0,d:`${count} bins >=8%, no green/red — normal palette`}}},
+{name:'Defies Classification',max:2,fn(m){/* Bristol computed separately, use raw metrics for proxy */
+const frag=m.blobCount;const edgeD=m.edgeMetrics.edgeDensity;
+const waterLike=m.satStats.mean<0.08&&m.brightness.mean>180&&edgeD<3;
+const fluffy=m.hetero.label==='Marbled'||m.hetero.label==='Mixed'&&frag>=3;
+if(waterLike||fluffy)return{e:2,d:'Extreme form — defies classification'};
+if(frag>=4||edgeD>20)return{e:1,d:'Unusual form detected'};
+return{e:0,d:'Classifiable — too normal'}}},
+{name:'Documented Atrocity',max:1,fn(m){
+if(m.photoQ.score>=6&&m.confidence.score>=5)return{e:1,d:`PhotoQ ${m.photoQ.score} + Conf ${m.confidence.score} — clear evidence`};
+return{e:0,d:'Poor documentation'}}}
+]}
+};
+
+const Scoring={
+clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))},
+
+evaluateChecklist(m){
+const categories={};let total=0;
+for(const[catName,catDef]of Object.entries(CHECKLIST)){
+const checks=catDef.checks.map(ch=>{
+const result=ch.fn(m);
+const icon=result.e>=ch.max?'pass':result.e>0?'partial':'fail';
+return{name:ch.name,earned:result.e,max:ch.max,icon,detail:result.d};
+});
+const score=checks.reduce((s,c)=>s+c.earned,0);
+categories[catName]={score,max:catDef.max,emoji:catDef.emoji,label:catDef.label,checks};
+total+=score;
+}
+const bonus=this.computeMonumentBonus(m);
+return{categories,total:total+bonus.points,baseTotal:total,maxTotal:50,bonus};
+},
+
+computeMonumentBonus(m){
+const blobRatio=m.roiArea>0?m.largestArea/m.roiArea:0;
+const isSingle=m.blobCount<=2;
+const elong=m.shape.elongation||1;
+const ar=m.shape.aspectRatio||1;
+const elongated=elong>=1.8||ar>=1.8;
+const massive=blobRatio>=0.18;
+if(!isSingle||!massive||!elongated)return{points:0,triggered:false,checks:[],max:5,emoji:'🗿'};
+const checks=[];let pts=0;
+/* Base: singular massive specimen */
+pts+=2;checks.push({name:'Singular Specimen',earned:2,max:2,icon:'pass',detail:`${(blobRatio*100).toFixed(0)}% of frame, elong ${elong.toFixed(1)} — imposing`});
+/* Girth bonus */
+const fr=m.shape.fillRatio||0;
+if(fr>=0.55){pts+=1;checks.push({name:'Girthy',earned:1,max:1,icon:'pass',detail:`Fill ratio ${(fr*100).toFixed(0)}% — substantial cross-section`})}
+else{checks.push({name:'Girthy',earned:0,max:1,icon:'fail',detail:`Fill ratio ${(fr*100).toFixed(0)}% — could be thicker`})}
+/* Towering bonus — threshold matches monument trigger; underwater base widens bbox so real specimens rarely exceed 2.0 */
+if(elong>=1.8||ar>=1.8){pts+=1;checks.push({name:'Towering',earned:1,max:1,icon:'pass',detail:`Elongation ${elong.toFixed(1)} — skyscraper form`})}
+else{checks.push({name:'Towering',earned:0,max:1,icon:'fail',detail:`Elongation ${elong.toFixed(1)} — not quite a skyscraper`})}
+/* Emerging from water bonus */
+const surr=m.surround||{};
+if(surr.mean>=90&&blobRatio>=0.15){pts+=1;checks.push({name:'Emerging',earned:1,max:1,icon:'pass',detail:`Surround mean ${surr.mean} + ${(blobRatio*100).toFixed(0)}% blob — rising from the depths`})}
+else{checks.push({name:'Emerging',earned:0,max:1,icon:'fail',detail:`Surround ${surr.mean||0} mean — no water context`})}
+return{points:Math.min(pts,5),triggered:true,checks,max:5,emoji:'🗿'};
+},
+
+computeBristol(m){
+const frag=m.blobCount;
+const circ=m.shape.circularity;
+const elong=m.shape.elongation;
+const edgeD=m.edgeMetrics.edgeDensity;
+const waterLike=m.satStats.mean<0.08&&m.brightness.mean>180&&edgeD<3;
+if(waterLike)return 7;
+if(frag>=4&&circ>0.4)return 1;
+if(frag>=3&&circ>0.3)return 2;
+if(frag<=2&&elong>1.8&&edgeD>5&&edgeD<20)return 3;
+if(frag<=2&&elong>1.5&&edgeD<=8)return 4;
+if(frag>=2&&frag<=4&&edgeD>3&&edgeD<15)return 5;
+if(m.hetero.label==='Marbled'||m.hetero.label==='Mixed'&&frag>=3)return 6;
+if(frag>=3)return 2;
+if(elong>1.5)return 4;
+return 4;
+},
+
+computeTags(m,checkResult){
+const tags=[];
+const ch=checkResult.categories;
+if(ch.Volume.score>=10)tags.push('Absolute Unit');
+if(ch.Carnage.score>=8)tags.push('Chaos Tier');
+if(ch['Colour Chaos'].score>=6)tags.push('Chromatic Menace');
+if(ch['Splash Zone'].score>=6)tags.push('Water Breacher');
+if(ch['Surface Horror'].score>=5)tags.push('Texture Nightmare');
+if(m.hue.green>20)tags.push('Green Goblin');
+if(m.hue.dark>40)tags.push('Midnight Mode');
+if(m.gloss.highlightDensity>5)tags.push('Gloss Boss');
+if(m.blobCount>=4&&m.shape.circularity>0.3)tags.push('Pellet King');
+if(m.hetero.label==='Marbled')tags.push('Marbled');
+if(m.confidence.score<5)tags.push('Low Confidence');
+if(!tags.length)tags.push('Standard');
+return tags;
+},
+
+computeAll(m){
+const checkResult=this.evaluateChecklist(m);
+const scores={};
+for(const[cat,data]of Object.entries(checkResult.categories))scores[cat]=data.score;
+const bristol=this.computeBristol(m);
+const tags=this.computeTags(m,checkResult);
+return{scores,total:checkResult.total,bristol,tags,checkResult};
+}
+};
+
+/* ===== ML Engine ===== */
+/* ===== Main App ===== */
+const App={
+state:{
+file:null,imgData:null,scores:null,metrics:null,analysis:null,
+blurPreview:false,hideThumbs:false,comedy:true,health:false,showMask:false
+},
+els:{},
+CATEGORIES:['Volume','Carnage','Colour Chaos','Splash Zone','Surface Horror','X-Factor'],
+MAX_FILE:8*1024*1024,
+BRISTOL_DATA:[
+{type:1,desc:'Separate hard lumps',meaning:'May indicate constipation or low fiber intake'},
+{type:2,desc:'Lumpy, sausage-shaped',meaning:'Slight constipation; could benefit from more water'},
+{type:3,desc:'Sausage with cracks on surface',meaning:'Generally considered normal'},
+{type:4,desc:'Smooth, soft sausage or snake',meaning:'Ideal form; good hydration and fiber'},
+{type:5,desc:'Soft blobs with clear-cut edges',meaning:'Slightly loose; may relate to diet'},
+{type:6,desc:'Fluffy, mushy pieces',meaning:'Leaning toward loose stool; monitor hydration'},
+{type:7,desc:'Watery, no solid pieces',meaning:'Diarrhea; stay hydrated and monitor'}
+],
+SCORE_DESCS:{
+Volume:[['Invisible','Modest drop','Decent load','Impressive haul','Absolute legend'],['Where is it?','Barely a blip','Respectable','CHONK','Call the plumber']],
+Carnage:[['Pristine','Minor mess','Good splatter','Total destruction','Warzone'],['Boring','A few drips','Getting messy','Carnage mode','Geneva Convention violation']],
+'Colour Chaos':[['Plain','Tinted','Colourful','Wild palette','Rainbow nightmare'],['Beige life','A hint of spice','Chromatic','Alarming spectrum','Modern art']],
+'Splash Zone':[['Bone dry','Damp','Splashy','Water breach','Fully submerged'],['Desert conditions','A glistening','Making waves','Submarine launch','Atlantis discovered']],
+'Surface Horror':[['Smooth','Some texture','Rough','Gnarly','Eldritch horror'],['Baby smooth','Interesting bumps','Rough terrain','Alien landscape','Lovecraft would weep']],
+'X-Factor':[['Normal','Quirky','Notable','Exceptional','Transcendent'],['Basic','Mildly cursed','Cursed','Very cursed','Biblically cursed']]
+},
+JOKE_TIPS:{
+Volume:['Try eating more','Was this a sample?','Not bad, not bad','That\'s a statement','Call Guinness World Records'],
+Carnage:['Too neat. Try harder','A gentle spread','Now we\'re getting messy','Splatter artist','They need to condemn this bathroom'],
+'Colour Chaos':['Boring brown','A dash of colour','Getting wild','That\'s not natural','What did you eat?!'],
+'Splash Zone':['Dry dock','Light condensation','The bowl is involved','Making waves','This is a water feature now'],
+'Surface Horror':['Smooth criminal','Some character','Getting gnarly','Textured beast','This has its own topographic map'],
+'X-Factor':['Nothing special','A little quirky','That\'s unusual','What in the world','This breaks our algorithm']
+},
+
+init(){
+this.cacheEls();this.bindEvents();
+DB.init();
+this._lbCache=[];
+this.updateAuthUI();
+if(DB.ready){
+/* Real-time listener — auto-updates leaderboard for all users */
+DB.listenLeaderboard(entries=>{this._lbCache=entries;this.renderLeaderboard()});
+}else{
+/* Offline mode fallback */
+this._lbCache=this._getLocalLb();
+this.renderLeaderboard();
+}
+},
+
+cacheEls(){
+const ids=['authCard','authUsername','authPassword','authError','authSubmitBtn','authToggle',
+'authBar','authBarUser','logoutBtn','postingAsUser',
+'uploadCard','dropZone','fileInput','previewSection','previewImg','blurToggle','hideThumbToggle',
+'contextSelect','noteInput','noteCount','analyzeBtn','resetBtn',
+'uploadError','ratingCard','scoresContainer','totalNum','totalTitle',
+'bristolCard','bristolType','bristolDesc','bristolMeaning','bristolConf',
+'metricsCard','metricsContainer','maskToggle','maskPreviewArea','retakeTips',
+'analysisCard','comedyToggle','healthToggle','analysisText','obsList','healthAccordion','tagsArea',
+'submitCard','submitLbBtn','shareCardBtn','submitError','shareCardArea',
+'leaderboardCard','lbEmpty','lbTable','lbBody','exportLbBtn','importLbBtn','importLbFile',
+'lbTagFilter','lbMinScore','lbMinVal','lbSortMode',
+'modalOverlay','modal','modalClose','modalContent'];
+ids.forEach(id=>{this.els[id]=document.getElementById(id)});
+},
+
+bindEvents(){
+/* Auth events */
+this._authMode='login';
+this.els.authSubmitBtn.addEventListener('click',()=>this.handleAuth());
+this.els.authToggle.addEventListener('click',()=>this.toggleAuthMode());
+this.els.logoutBtn.addEventListener('click',()=>this.logout());
+this.els.authPassword.addEventListener('keydown',e=>{if(e.key==='Enter')this.handleAuth()});
+this.els.authUsername.addEventListener('keydown',e=>{if(e.key==='Enter')this.els.authPassword.focus()});
+/* Upload events */
+const z=this.els.dropZone,fi=this.els.fileInput;
+z.addEventListener('click',()=>fi.click());
+fi.addEventListener('change',()=>{if(fi.files.length)this.handleFile(fi.files[0])});
+this.els.blurToggle.addEventListener('change',e=>{this.state.blurPreview=e.target.checked;this.els.previewImg.classList.toggle('blurred',e.target.checked)});
+this.els.hideThumbToggle.addEventListener('change',e=>{this.state.hideThumbs=e.target.checked});
+this.els.noteInput.addEventListener('input',e=>{this.els.noteCount.textContent=e.target.value.length});
+this.els.analyzeBtn.addEventListener('click',()=>this.analyze());
+this.els.resetBtn.addEventListener('click',()=>this.reset());
+this.els.comedyToggle.addEventListener('change',()=>{this.state.comedy=this.els.comedyToggle.checked;this.regenerateAnalysis()});
+this.els.healthToggle.addEventListener('change',()=>{this.state.health=this.els.healthToggle.checked;this.renderScores();this.regenerateAnalysis()});
+this.els.maskToggle.addEventListener('change',e=>{this.state.showMask=e.target.checked;this.renderMaskPreview()});
+this.els.submitLbBtn.addEventListener('click',()=>this.submitToLeaderboard());
+this.els.shareCardBtn.addEventListener('click',()=>this.generateShareCard());
+this.els.exportLbBtn.addEventListener('click',()=>this.exportLeaderboard());
+this.els.importLbBtn.addEventListener('click',()=>this.els.importLbFile.click());
+this.els.importLbFile.addEventListener('change',e=>this.importLeaderboard(e));
+this.els.modalClose.addEventListener('click',()=>this.closeModal());
+this.els.modalOverlay.addEventListener('click',e=>{if(e.target===this.els.modalOverlay)this.closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')this.closeModal()});
+this.els.lbTagFilter.addEventListener('change',()=>this.renderLeaderboard());
+this.els.lbMinScore.addEventListener('input',e=>{this.els.lbMinVal.textContent=e.target.value;this.renderLeaderboard()});
+this.els.lbSortMode.addEventListener('change',()=>this.renderLeaderboard());
+},
+
+handleFile(file){
+this.showError('uploadError','');
+if(!file.type.startsWith('image/')){this.showError('uploadError','Please select an image file.');return}
+if(file.size>this.MAX_FILE){this.showError('uploadError','File too large. Max 8 MB.');return}
+this.state.file=file;
+const reader=new FileReader();
+reader.onload=e=>{
+this.state.imgData=e.target.result;
+this.els.previewImg.src=e.target.result;
+this.els.previewSection.classList.remove('hidden');
+this.els.previewImg.classList.toggle('blurred',this.state.blurPreview);
+};
+reader.readAsDataURL(file);
+this.hideResults();
+},
+
+async analyze(){
+if(!this.state.file){this.showError('uploadError','Please upload an image first.');return}
+this.els.analyzeBtn.textContent='Analyzing…';
+this.els.analyzeBtn.disabled=true;
+try{
+await new Promise(r=>setTimeout(r,50));
+const m=await CV.analyze(this.state.imgData);
+this.state.metrics=m;
+const a=Scoring.computeAll(m);
+/* Debug: dump all raw metrics & checklist results */
+console.group('📊 PooPic Analysis Debug');
+console.log('=== RAW CV METRICS ===');
+console.table({
+'Hue: Brown%':m.hue.brown,'Hue: Yellow%':m.hue.yellow,'Hue: Green%':m.hue.green,
+'Hue: Dark%':m.hue.dark,'Hue: Red%':m.hue.red,'Hue: Other%':m.hue.other,
+'Brightness Mean':m.brightness.mean,'Brightness P10':m.brightness.p10,
+'Brightness P50':m.brightness.p50,'Brightness P90':m.brightness.p90,
+'PctBlack (>25)':m.brightness.pctBlack,'PctWhite (>230)':m.brightness.pctWhite,
+'PctBright (>160)':m.brightness.pctBright,
+'Saturation Mean':m.satStats.mean,
+'Edge Density':m.edgeMetrics.edgeDensity,'Orient Entropy':m.edgeMetrics.orientEntropy,
+'Laplacian Var':m.lapVar,'Blob Count':m.blobCount,'Frag Ratio':m.fragRatio,
+'Largest Area':m.largestArea,'Total Blob Area':m.totalBlobArea,'ROI Area':m.roiArea,
+'LargestArea/ROI':(m.roiArea>0?(m.largestArea/m.roiArea*100).toFixed(1)+'%':'N/A'),
+'TotalBlob/ROI':(m.roiArea>0?(m.totalBlobArea/m.roiArea*100).toFixed(1)+'%':'N/A'),
+'Elongation':m.shape.elongation,'Circularity':m.shape.circularity,
+'Fill Ratio':m.shape.fillRatio,'Highlight Density':m.gloss.highlightDensity,
+'Heterogeneity':m.hetero.label,'Hetero Combined':m.hetero.combined,
+'Photo Quality':m.photoQ.score,'Confidence':m.confidence.score,
+'Surround Mean':m.surround.mean,'Surround PctBright(>140)':m.surround.pctBright,
+'Surround % of ROI':m.surround.pctOfROI
+});
+console.log('=== CHECKLIST RESULTS ===');
+for(const[cat,data]of Object.entries(a.checkResult.categories)){
+console.log(`${data.emoji} ${cat}: ${data.score}/${data.max}`);
+data.checks.forEach(ch=>console.log(`  ${ch.icon==='pass'?'✅':ch.icon==='partial'?'🔶':'❌'} ${ch.name}: ${ch.earned}/${ch.max} — ${ch.detail}`));
+}
+const _bonus=a.checkResult&&a.checkResult.bonus?a.checkResult.bonus:{points:0,triggered:false};
+console.log(`TOTAL: ${a.total}/50${_bonus.triggered?' (+'+_bonus.points+' Monument Bonus 🗿)':''}`);
+if(_bonus.triggered){console.log('🗿 MONUMENT BONUS:',_bonus)}
+console.groupEnd();
+/* ML pipeline */
+this.state.analysis=a;
+this.state.scores=a.scores;
+this.renderScores();
+this.renderBristol();
+this.renderMetrics();
+this.renderMaskPreview();
+this.renderTags();
+this.regenerateAnalysis();
+this.showResults();
+}catch(err){
+this.showError('uploadError','Analysis failed: '+err.message);
+}finally{
+this.els.analyzeBtn.textContent='Analyze';
+this.els.analyzeBtn.disabled=false;
+}
+},
+
+renderScores(){
+const c=this.els.scoresContainer;c.innerHTML='';
+const scores=this.state.scores;if(!scores)return;
+const a=this.state.analysis;
+const cr=a?a.checkResult:null;
+const colors=['#f72585','#ff6b35','#f7c948','#4cc9f0','#7b2ff7','#00f5d4'];
+const catOrder=this.CATEGORIES;
+catOrder.forEach((cat,i)=>{
+const catData=cr?cr.categories[cat]:null;
+const v=scores[cat]||0;
+const maxPts=catData?catData.max:(CHECKLIST[cat]?CHECKLIST[cat].max:10);
+const pct=maxPts>0?Math.round(v/maxPts*100):0;
+const det=document.createElement('details');det.className='cat-accordion';
+const summ=document.createElement('summary');
+const emoji=catData?catData.emoji:(CHECKLIST[cat]?CHECKLIST[cat].emoji:'');
+const label=catData?catData.label:(CHECKLIST[cat]?CHECKLIST[cat].label:'');
+summ.innerHTML=`<span class="cat-emoji">${emoji}</span><span class="cat-name">${cat} <span class="cat-subtitle">${label}</span></span><span class="cat-score" style="color:${colors[i]}">${v}/${maxPts}</span><div class="cat-bar-mini"><div class="cat-bar-fill" style="width:${pct}%;background:${colors[i]}"></div></div><span class="cat-chevron">▶</span>`;
+det.appendChild(summ);
+if(catData&&catData.checks){
+const list=document.createElement('div');list.className='check-list';
+catData.checks.forEach(ch=>{
+const icon=ch.icon==='pass'?'✅':ch.icon==='partial'?'🔶':'❌';
+const cls=ch.icon==='pass'?'pass':ch.icon==='partial'?'partial':'fail';
+const item=document.createElement('div');item.className='check-item';
+item.innerHTML=`<span class="check-icon">${icon}</span><span class="check-name">${ch.name}</span><span class="check-pts ${cls}">${ch.earned}/${ch.max}</span><span class="check-detail">${ch.detail}</span>`;
+list.appendChild(item);
+});
+det.appendChild(list);
+}
+c.appendChild(det);
+});
+/* Monument Bonus section */
+const bonusData=cr?cr.bonus:null;
+if(bonusData&&bonusData.triggered){
+const bDet=document.createElement('details');bDet.className='cat-accordion monument-bonus';
+const bSumm=document.createElement('summary');
+bSumm.innerHTML=`<span class="cat-emoji">🗿</span><span class="cat-name">The Monument <span class="cat-subtitle">Outlier Bonus</span></span><span class="cat-score">+${bonusData.points}</span><span class="cat-chevron">▶</span>`;
+bDet.appendChild(bSumm);
+const bList=document.createElement('div');bList.className='check-list';
+bonusData.checks.forEach(ch=>{
+const icon=ch.icon==='pass'?'✅':'❌';
+const cls=ch.icon==='pass'?'pass':'fail';
+const item=document.createElement('div');item.className='check-item';
+item.innerHTML=`<span class="check-icon">${icon}</span><span class="check-name">${ch.name}</span><span class="check-pts ${cls}">${ch.earned}/${ch.max}</span><span class="check-detail">${ch.detail}</span>`;
+bList.appendChild(item);
+});
+bDet.appendChild(bList);c.appendChild(bDet);
+}
+const bonusPts=bonusData?bonusData.points:0;
+const total=catOrder.reduce((s,cat)=>s+scores[cat],0)+bonusPts;
+this.els.totalNum.textContent=total;
+let title='';
+if(total<=10)title='Pathetic Effort';
+else if(total<=20)title='Mediocre at Best';
+else if(total<=30)title='Respectable Mess';
+else if(total<=40)title='Absolute Carnage';
+else title='Legendary Atrocity';
+this.els.totalTitle.textContent=title;
+/* Show bonus indicator below total */
+let bonusEl=document.getElementById('totalBonus');
+if(!bonusEl){bonusEl=document.createElement('div');bonusEl.id='totalBonus';bonusEl.className='total-bonus';this.els.totalNum.parentElement.parentElement.insertBefore(bonusEl,this.els.totalTitle.parentElement||null)}
+bonusEl.textContent=bonusPts>0?`(includes +${bonusPts} Monument Bonus 🗿)`:'';
+bonusEl.style.display=bonusPts>0?'':'none';
+},
+
+renderBristol(){
+const a=this.state.analysis;if(!a)return;
+const b=this.BRISTOL_DATA[a.bristol-1];
+this.els.bristolType.textContent='Type '+b.type;
+this.els.bristolDesc.textContent=b.desc;
+this.els.bristolMeaning.textContent=b.meaning;
+const m=this.state.metrics;
+if(m)this.els.bristolConf.textContent='Bristol estimate confidence: '+m.confidence.score+'/10 ('+m.confidence.label+')';
+},
+
+renderMetrics(){
+const m=this.state.metrics;if(!m)return;
+const c=this.els.metricsContainer;c.innerHTML='';
+const info='<span class="info-icon" title="Best-effort computer-vision estimate">i</span>';
+const sec=(title,html)=>`<div class="metric-section"><h3>${title} ${info}</h3>${html}</div>`;
+
+const colourBars=`<div class="colour-bar-wrap">
+<div class="colour-bar-seg" style="width:${m.hue.brown}%;background:#8B4513" title="Brown ${m.hue.brown}%"></div>
+<div class="colour-bar-seg" style="width:${m.hue.yellow}%;background:#DAA520" title="Yellow ${m.hue.yellow}%"></div>
+<div class="colour-bar-seg" style="width:${m.hue.green}%;background:#2E8B57" title="Green ${m.hue.green}%"></div>
+<div class="colour-bar-seg" style="width:${m.hue.dark}%;background:#1a1a1a" title="Dark ${m.hue.dark}%"></div>
+<div class="colour-bar-seg" style="width:${m.hue.red}%;background:#DC143C" title="Red-ish ${m.hue.red}%"></div>
+<div class="colour-bar-seg" style="width:${m.hue.other}%;background:#555" title="Other ${m.hue.other}%"></div>
+</div>
+<div class="metric-row"><span>Brown</span><span class="mv">${m.hue.brown}%</span></div>
+<div class="metric-row"><span>Yellow</span><span class="mv">${m.hue.yellow}%</span></div>
+<div class="metric-row"><span>Green</span><span class="mv">${m.hue.green}%</span></div>
+<div class="metric-row"><span>Very Dark</span><span class="mv">${m.hue.dark}%</span></div>
+<div class="metric-row"><span>Red-ish pixels</span><span class="mv">${m.hue.red}%</span></div>`;
+c.innerHTML+=sec('Colour Breakdown',colourBars);
+
+c.innerHTML+=sec('Fragmentation & Shape',`
+<div class="metric-row"><span>Blob count</span><span class="mv">${m.blobCount}</span></div>
+<div class="metric-row"><span>Fragmentation ratio</span><span class="mv">${m.fragRatio}</span></div>
+<div class="metric-row"><span>Elongation</span><span class="mv">${m.shape.elongation}</span></div>
+<div class="metric-row"><span>Circularity</span><span class="mv">${m.shape.circularity}</span></div>
+<div class="metric-row"><span>Fill ratio (area/bbox)</span><span class="mv">${m.shape.fillRatio}</span></div>`);
+
+c.innerHTML+=sec('Texture Complexity',`
+<div class="metric-row"><span>Edge density</span><span class="mv">${m.edgeMetrics.edgeDensity}%</span></div>
+<div class="metric-row"><span>Orientation entropy</span><span class="mv">${m.edgeMetrics.orientEntropy} bits</span></div>
+<div class="metric-row"><span>Sharpness (Laplacian var)</span><span class="mv">${m.lapVar}</span></div>`);
+
+c.innerHTML+=sec('Moisture/Gloss Proxy',`
+<div class="metric-row"><span>Highlight density</span><span class="mv">${m.gloss.highlightDensity}%</span></div>
+<div class="metric-row"><span>Surround brightness (mean)</span><span class="mv">${m.surround.mean}</span></div>
+<div class="metric-row"><span>Surround % bright (>140)</span><span class="mv">${m.surround.pctBright}%</span></div>
+<div class="metric-row"><span>Surround area (% of ROI)</span><span class="mv">${m.surround.pctOfROI}%</span></div>`);
+
+c.innerHTML+=sec('Uniformity',`
+<div class="metric-row"><span>Classification</span><span class="mv">${m.hetero.label}</span></div>
+<div class="metric-row"><span>Combined variance</span><span class="mv">${m.hetero.combined}</span></div>`);
+
+let pqReasons=m.photoQ.reasons.length?m.photoQ.reasons.join(', '):'No issues';
+c.innerHTML+=sec('Photo Quality',`
+<div class="metric-row"><span>Score</span><span class="mv">${m.photoQ.score}/10 (${m.photoQ.label})</span></div>
+<div class="metric-row"><span>Notes</span><span class="mv" style="font-weight:400">${pqReasons}</span></div>
+<div class="metric-row"><span>Brightness mean</span><span class="mv">${m.brightness.mean}</span></div>
+<div class="metric-row"><span>Brightness P90</span><span class="mv">${m.brightness.p90}</span></div>
+<div class="metric-row"><span>% Bright (>160)</span><span class="mv">${m.brightness.pctBright}%</span></div>
+<div class="metric-row"><span>% White (>230)</span><span class="mv">${m.brightness.pctWhite}%</span></div>
+<div class="metric-row"><span>Saturation mean</span><span class="mv">${m.satStats.mean}</span></div>`);
+
+let confReasons=m.confidence.reasons.map(r=>'<span>'+this.esc(r)+'</span>').join('');
+if(!confReasons)confReasons='<span>No issues detected</span>';
+c.innerHTML+=sec('Confidence',`
+<div class="metric-row"><span>Score</span><span class="mv">${m.confidence.score}/10 (${m.confidence.label})</span></div>
+<div class="conf-reasons">${confReasons}</div>`);
+
+const tips=this.els.retakeTips;
+if(m.confidence.score<5||m.photoQ.score<5){
+tips.classList.remove('hidden');
+tips.innerHTML=`<h4>Retake Tips</h4><ul>
+<li>Use neutral, even lighting</li><li>Avoid flash glare</li>
+<li>Use a plain background</li><li>Center the subject in frame</li>
+<li>Hold camera steady to reduce blur</li></ul>`;
+}else{tips.classList.add('hidden')}
+},
+
+renderMaskPreview(){
+const m=this.state.metrics;const area=this.els.maskPreviewArea;
+if(!m||!this.state.showMask){area.classList.add('hidden');return}
+area.classList.remove('hidden');area.innerHTML='';
+const w=m.roiW,h=m.roiH;
+const sz=Math.min(120,w);const scale=sz/w;const sh=Math.round(h*scale);
+
+const roiC=document.createElement('canvas');roiC.width=sz;roiC.height=sh;
+roiC.getContext('2d').drawImage(m.roiCanvas,0,0,sz,sh);
+area.appendChild(roiC);
+
+const maskC=document.createElement('canvas');maskC.width=sz;maskC.height=sh;
+const mctx=maskC.getContext('2d');
+const mImg=mctx.createImageData(sz,sh);
+for(let y=0;y<sh;y++)for(let x=0;x<sz;x++){
+const ox=Math.floor(x/scale),oy=Math.floor(y/scale);
+const v=m.mask[oy*w+ox]?255:0;
+const di=(y*sz+x)*4;
+mImg.data[di]=v;mImg.data[di+1]=v;mImg.data[di+2]=v;mImg.data[di+3]=255;
+}
+mctx.putImageData(mImg,0,0);area.appendChild(maskC);
+
+const overlayC=document.createElement('canvas');overlayC.width=sz;overlayC.height=sh;
+const octx=overlayC.getContext('2d');
+octx.drawImage(m.roiCanvas,0,0,sz,sh);
+const oImg=octx.getImageData(0,0,sz,sh);
+for(let y=0;y<sh;y++)for(let x=0;x<sz;x++){
+const ox=Math.floor(x/scale),oy=Math.floor(y/scale);
+if(m.mask[oy*w+ox]){
+const di=(y*sz+x)*4;
+oImg.data[di]=Math.min(255,oImg.data[di]+60);
+oImg.data[di+1]=Math.max(0,oImg.data[di+1]-30);
+oImg.data[di+2]=Math.max(0,oImg.data[di+2]-30);
+}
+}
+octx.putImageData(oImg,0,0);area.appendChild(overlayC);
+},
+
+renderTags(){
+const a=this.state.analysis;if(!a)return;
+const area=this.els.tagsArea;area.innerHTML='';
+a.tags.forEach(t=>{
+const s=document.createElement('span');s.className='badge badge-tag';s.textContent=t;area.appendChild(s);
+});
+},
+
+regenerateAnalysis(){
+const a=this.state.analysis;if(!a)return;
+const s=a.scores;const total=a.total;
+const ctx=this.els.contextSelect.value;
+const comedy=this.state.comedy;const health=this.state.health;
+const m=this.state.metrics;
+const cats=this.CATEGORIES;
+const sorted=[...cats].sort((x,y)=>(s[y]||0)-(s[x]||0));
+const best=sorted[0],worst=sorted[sorted.length-1];
+const bestMax=CHECKLIST[best]?CHECKLIST[best].max:10;
+const worstMax=CHECKLIST[worst]?CHECKLIST[worst].max:10;
+let titleStr='';
+if(total<=10)titleStr='pathetic effort';
+else if(total<=20)titleStr='mediocre specimen';
+else if(total<=30)titleStr='respectable mess';
+else if(total<=40)titleStr='absolute carnage';
+else titleStr='legendary atrocity';
+let p='';
+if(comedy&&!health){
+p+=`Our advanced pixel-level analysis classifies this as a ${titleStr}. `;
+p+=`${best} dominates at ${s[best]||0}/${bestMax}${(s[best]||0)>=bestMax*0.8?' — absolutely devastating':' — noteworthy'}. `;
+p+=`Meanwhile, ${worst} at ${s[worst]||0}/${worstMax} ${(s[worst]||0)<=worstMax*0.3?'is disappointingly tame':'could be filthier'}. `;
+if(ctx)p+=`Given the "${ctx}" context, this ${total>30?'makes total sense':'is unexpected'}. `;
+if(m.confidence.score<5)p+='Our sensors are struggling to comprehend this. ';
+p+=`Overall, ${total>35?'this bathroom will never be the same':'there is room for more destruction'}. `;
+if(total>=46)p+='We are witnessing a crime against plumbing. ';
+if(a.checkResult&&a.checkResult.bonus&&a.checkResult.bonus.triggered)p+=`🗿 THE MONUMENT has been erected. +${a.checkResult.bonus.points} bonus points for this singular feat of intestinal engineering.`;
+}else{
+p+=`Specimen analysis: rated as a ${titleStr} with ${m.confidence.label.toLowerCase()} confidence. `;
+p+=`${best} scored highest at ${s[best]||0}/${bestMax}. `;
+p+=`${worst} scored lowest at ${s[worst]||0}/${worstMax}. `;
+if(ctx)p+=`Context noted: ${ctx}. `;
+if(health)p+='Consider maintaining adequate hydration and fiber intake. ';
+p+=`Photo quality: ${m.photoQ.label}. Total: ${total}/50.`;
+if(a.checkResult&&a.checkResult.bonus&&a.checkResult.bonus.triggered)p+=` Monument bonus: +${a.checkResult.bonus.points} (exceptional singular specimen).`;
+}
+this.els.analysisText.textContent=p;
+
+const ol=this.els.obsList;ol.innerHTML='';
+const obs=[];
+if((s[best]||0)>=bestMax*0.8)obs.push(`${best} is devastating at ${s[best]}/${bestMax}${comedy?' — truly horrifying':''}`);
+else obs.push(`${best} leads at ${s[best]||0}/${bestMax}`);
+if((s[worst]||0)<=worstMax*0.3)obs.push(`${worst} at ${s[worst]||0}/${worstMax} ${comedy?'— disappointingly civilised':'— lowest scoring'}`);
+else obs.push(`${worst} is the tamest category at ${s[worst]||0}/${worstMax}`);
+if(m.blobCount>=4)obs.push(comedy?'Fragmentation: '+m.blobCount+' blobs — total carnage':'Multiple fragments detected ('+m.blobCount+')');
+if(m.hue.green>15)obs.push(comedy?'Green alert at '+m.hue.green+'% — what did you eat?!':'Green pigmentation at '+m.hue.green+'%');
+if(m.hue.red>8)obs.push(comedy?'Red-ish pixels at '+m.hue.red+'% — dramatic':'Red pixels detected at '+m.hue.red+'%');
+if(m.hetero.label==='Marbled')obs.push(comedy?'Marbled like cursed wagyu':'Heterogeneous coloration noted');
+if(m.gloss.highlightDensity>5)obs.push(comedy?'Glistening at '+m.gloss.highlightDensity+'% — moist':'Notable surface gloss');
+if(m.surround&&m.surround.pctBright>10)obs.push(comedy?'Water breach detected — '+m.surround.pctBright+'% bright surround':'Bright surround suggests water presence');
+if(ctx==='Spicy Regret')obs.push(comedy?'The spice giveth and the spice taketh away':'Spicy food can affect stool');
+if(ctx==='Coffee Fueled')obs.push(comedy?'Caffeine: the great motivator':'Coffee is a known bowel stimulant');
+obs.slice(0,6).forEach(o=>{const li=document.createElement('li');li.textContent=o;ol.appendChild(li)});
+this.els.healthAccordion.classList.toggle('hidden',!this.state.health);
+},
+
+showResults(){
+['ratingCard','bristolCard','metricsCard','analysisCard','submitCard'].forEach(id=>this.els[id].classList.remove('hidden'));
+this.els.ratingCard.scrollIntoView({behavior:'smooth',block:'start'});
+},
+
+hideResults(){
+['ratingCard','bristolCard','metricsCard','analysisCard','submitCard'].forEach(id=>this.els[id].classList.add('hidden'));
+this.els.shareCardArea.classList.add('hidden');
+},
+
+reset(){
+this.state.file=null;this.state.imgData=null;this.state.scores=null;this.state.metrics=null;this.state.analysis=null;
+this.els.previewSection.classList.add('hidden');
+this.els.fileInput.value='';
+this.els.contextSelect.value='';
+this.els.noteInput.value='';this.els.noteCount.textContent='0';
+this.hideResults();
+this.showError('uploadError','');this.showError('submitError','');
+},
+
+async submitToLeaderboard(){
+this.showError('submitError','');
+const uname=this.getCurrentUser();
+if(!uname){this.showError('submitError','You must be signed in to submit.');return}
+if(!this.state.scores){this.showError('submitError','Analyze an image first.');return}
+const a=this.state.analysis;const m=this.state.metrics;
+const bonusPts=a&&a.checkResult&&a.checkResult.bonus?a.checkResult.bonus.points:0;
+const total=this.CATEGORIES.reduce((s,c)=>s+(this.state.scores[c]||0),0)+bonusPts;
+/* Compress thumbnail */
+let thumb=null;
+if(!this.state.hideThumbs&&this.state.imgData){thumb=await this.compressThumbnail(this.state.imgData)}
+const entryId=Date.now()+'_'+Math.random().toString(36).slice(2,8);
+/* Upload thumbnail to Supabase Storage if online, get public URL */
+let thumbUrl=thumb;
+if(DB.ready&&thumb){thumbUrl=await DB.uploadThumbnail(entryId,thumb)}
+const entry={
+id:entryId,
+username:uname,timestamp:Date.now(),totalScore:total,monumentBonus:bonusPts,
+categoryScores:{...this.state.scores},
+context:this.els.contextSelect.value||null,
+note:this.els.noteInput.value.trim()||null,
+thumbnail:thumbUrl,
+tags:a?a.tags:[],
+confidence:m?m.confidence.score:null,
+bristol:a?a.bristol:null,
+likes:[],
+comments:[]
+};
+this.els.submitLbBtn.disabled=true;this.els.submitLbBtn.textContent='Submitting…';
+try{
+if(DB.ready){await DB.addEntry(entry)}
+else{const lb=this.getLeaderboard();lb.push(entry);this.saveLeaderboard(lb);this.renderLeaderboard();this.updateTagFilter()}
+this.els.submitLbBtn.textContent='Submitted!';
+setTimeout(()=>{this.els.submitLbBtn.textContent='Submit to Leaderboard'},1500);
+}catch(e){this.showError('submitError','Upload failed: '+e.message)}
+finally{this.els.submitLbBtn.disabled=false}
+},
+
+getLeaderboard(){return this._lbCache||[]},
+saveLeaderboard(lb){this._lbCache=lb;localStorage.setItem('poopic_lb2',JSON.stringify(lb))},
+_getLocalLb(){try{return JSON.parse(localStorage.getItem('poopic_lb2')||'[]')}catch{return[]}},
+
+sortLeaderboard(lb,mode){
+return lb.sort((a,b)=>{
+if(mode==='newest')return b.timestamp-a.timestamp;
+if(mode==='special'){
+const sa=a.categoryScores['X-Factor']||a.categoryScores['Special Factor']||0;
+const sb=b.categoryScores['X-Factor']||b.categoryScores['Special Factor']||0;
+if(sb!==sa)return sb-sa;
+}
+if(b.totalScore!==a.totalScore)return b.totalScore-a.totalScore;
+return b.timestamp-a.timestamp;
+});
+},
+
+updateTagFilter(){
+const lb=this.getLeaderboard();
+const tags=new Set();lb.forEach(e=>(e.tags||[]).forEach(t=>tags.add(t)));
+const sel=this.els.lbTagFilter;const cur=sel.value;
+sel.innerHTML='<option value="">All</option>';
+[...tags].sort().forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o)});
+sel.value=cur;
+},
+
+renderLeaderboard(){
+const tagFilter=this.els.lbTagFilter.value;
+const minScore=parseInt(this.els.lbMinScore.value)||0;
+const sortMode=this.els.lbSortMode.value;
+let lb=this.getLeaderboard();
+if(tagFilter)lb=lb.filter(e=>(e.tags||[]).includes(tagFilter));
+if(minScore>0)lb=lb.filter(e=>e.totalScore>=minScore);
+lb=this.sortLeaderboard(lb,sortMode).slice(0,10);
+this.updateTagFilter();
+if(!lb.length){this.els.lbEmpty.classList.remove('hidden');this.els.lbTable.classList.add('hidden');return}
+this.els.lbEmpty.classList.add('hidden');this.els.lbTable.classList.remove('hidden');
+const body=this.els.lbBody;body.innerHTML='';
+const medals=['🥇','🥈','🥉'];
+const barColors=['#f72585','#ff6b35','#f7c948','#4cc9f0','#7b2ff7','#00f5d4'];
+lb.forEach((e,i)=>{
+const tr=document.createElement('tr');
+const rank=i<3?medals[i]:(i+1);
+const timeStr=this.relativeTime(e.timestamp);
+let thumbHtml=e.thumbnail?`<img src="${e.thumbnail}" class="lb-thumb" alt="">`:'<span class="lb-placeholder">?</span>';
+let barsHtml='<div class="mini-bars">';
+this.CATEGORIES.forEach((cat,ci)=>{
+const v=e.categoryScores[cat]||0;
+const maxH=CHECKLIST[cat]?CHECKLIST[cat].max:10;
+barsHtml+=`<div class="mini-bar" style="height:${Math.max(2,v/maxH*18)}px;background:${barColors[ci]}"></div>`;
+});
+barsHtml+='</div>';
+const ctxBadge=e.context?`<span class="badge">${this.esc(e.context)}</span>`:'';
+const tagBadges=(e.tags||[]).slice(0,2).map(t=>`<span class="badge badge-tag">${this.esc(t)}</span>`).join('');
+const monBadge=e.monumentBonus?`<span class="badge" style="background:rgba(212,175,55,.2);color:#d4af37">🗿 +${e.monumentBonus}</span>`:'';
+const likeCount=(e.likes||[]).length;
+const commentCount=(e.comments||[]).length;
+const socialStr=likeCount>0?`<span class="lb-likes">❤️ ${likeCount}</span>`:'';
+tr.innerHTML=`<td>${rank}</td><td>${thumbHtml}</td><td>${this.esc(e.username)}${ctxBadge}${tagBadges}${monBadge}</td><td style="font-weight:700;color:var(--neon)">${e.totalScore}</td><td>${barsHtml}</td><td>${socialStr}${commentCount>0?'<span style="font-size:.72rem;color:var(--text2);margin-left:3px">💬'+commentCount+'</span>':''}</td><td style="font-size:.72rem;color:var(--text2)">${timeStr}</td>`;
+tr.addEventListener('click',()=>this.showEntryModal(e));
+body.appendChild(tr);
+});
+},
+
+relativeTime(ts){
+const diff=Date.now()-ts;const mins=Math.floor(diff/60000);
+if(mins<1)return 'just now';if(mins<60)return mins+'m ago';
+const hrs=Math.floor(mins/60);if(hrs<24)return hrs+'h ago';
+const days=Math.floor(hrs/24);if(days<30)return days+'d ago';
+return new Date(ts).toLocaleDateString();
+},
+
+showEntryModal(entry){
+const cats=this.CATEGORIES;const barColors=['#f72585','#ff6b35','#f7c948','#4cc9f0','#7b2ff7','#00f5d4'];
+let imgHtml=entry.thumbnail?`<img src="${entry.thumbnail}" style="width:100%;border-radius:8px;margin-bottom:10px" alt="">`:'';
+let barsHtml='';
+cats.forEach((cat,i)=>{
+const v=entry.categoryScores[cat]||0;
+const maxPts=CHECKLIST[cat]?CHECKLIST[cat].max:10;
+const pct=maxPts>0?Math.round(v/maxPts*100):0;
+barsHtml+=`<div class="score-row"><div class="lbl"><span>${cat}</span><span style="color:${barColors[i]}">${v}/${maxPts}</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%;background:${barColors[i]}"></div></div></div>`;
+});
+const tagHtml=(entry.tags||[]).map(t=>`<span class="badge badge-tag">${this.esc(t)}</span>`).join(' ');
+const currentUser=this.getCurrentUser();
+const likes=entry.likes||[];
+const isLiked=currentUser&&likes.includes(currentUser);
+const likeClass=isLiked?'like-btn liked':'like-btn';
+const likeLabel=`${isLiked?'❤️':'🤍'} ${likes.length}${likes.length===1?' Like':' Likes'}`;
+const likeBtn=currentUser?`<button class="${likeClass}" id="modalLikeBtn">${likeLabel}</button>`:`<span style="font-size:.82rem;color:var(--text2)">❤️ ${likes.length} Likes — sign in to like</span>`;
+const comments=entry.comments||[];
+let commentsHtml='<div class="comment-section"><h4>💬 Comments ('+comments.length+')</h4>';
+commentsHtml+='<div class="comment-list" id="modalCommentList">';
+if(comments.length){
+comments.forEach(c=>{
+commentsHtml+=`<div class="comment-item"><span class="comment-user">${this.esc(c.username)}</span><div class="comment-text">${this.esc(c.text)}</div><span class="comment-time">${this.relativeTime(c.timestamp)}</span></div>`;
+});
+}else{commentsHtml+='<p style="font-size:.8rem;color:var(--text2);padding:4px 0">No comments yet.</p>'}
+commentsHtml+='</div>';
+if(currentUser){
+commentsHtml+=`<div class="comment-form"><textarea id="modalCommentInput" maxlength="140" placeholder="Add a comment…"></textarea><button class="btn-primary btn-small" id="modalCommentBtn">Post</button></div>`;
+}else{commentsHtml+='<p style="font-size:.8rem;color:var(--text2)">Sign in to comment.</p>'}
+commentsHtml+='</div>';
+this.els.modalContent.innerHTML=`
+<h3>${this.esc(entry.username)}</h3>${imgHtml}
+<div style="text-align:center;margin:8px 0"><span style="font-size:1.8rem;font-weight:800;color:var(--neon)">${entry.totalScore}</span><span style="color:var(--text2)"> / 50</span>${entry.monumentBonus?'<div style="color:#d4af37;font-size:.85rem;font-weight:600">🗿 includes +'+entry.monumentBonus+' Monument Bonus</div>':''}</div>
+${barsHtml}
+${tagHtml?'<div style="margin:8px 0">'+tagHtml+'</div>':''}
+${entry.bristol?'<p style="font-size:.82rem;color:var(--text2)">Bristol Type: '+entry.bristol+'</p>':''}
+${entry.confidence!=null?'<p style="font-size:.82rem;color:var(--text2)">Confidence: '+entry.confidence+'/10</p>':''}
+${entry.context?'<p style="font-size:.82rem;color:var(--text2)">Context: '+this.esc(entry.context)+'</p>':''}
+${entry.note?'<p style="font-size:.82rem;color:var(--text2)">Note: '+this.esc(entry.note)+'</p>':''}
+<div style="margin:10px 0">${likeBtn}</div>
+<p style="font-size:.72rem;color:#555;margin-top:8px">${new Date(entry.timestamp).toLocaleString()}</p>
+${commentsHtml}`;
+/* Bind like button */
+const likeBtnEl=document.getElementById('modalLikeBtn');
+if(likeBtnEl){likeBtnEl.addEventListener('click',async()=>{
+await this.toggleLike(entry.id);
+setTimeout(()=>{const updated=this.getLeaderboard().find(e=>e.id===entry.id);
+if(updated){this.showEntryModal(updated);this.renderLeaderboard()}},DB.ready?400:50);
+})}
+/* Bind comment button */
+const commentBtn=document.getElementById('modalCommentBtn');
+const commentInput=document.getElementById('modalCommentInput');
+if(commentBtn&&commentInput){commentBtn.addEventListener('click',async()=>{
+const txt=commentInput.value.trim();
+if(!txt)return;
+await this.addComment(entry.id,txt);
+setTimeout(()=>{const updated=this.getLeaderboard().find(e=>e.id===entry.id);
+if(updated){this.showEntryModal(updated);this.renderLeaderboard()}},DB.ready?400:50);
+})}
+this.els.modalOverlay.classList.remove('hidden');
+},
+
+closeModal(){this.els.modalOverlay.classList.add('hidden')},
+
+exportLeaderboard(){
+const lb=this.getLeaderboard();
+const blob=new Blob([JSON.stringify(lb,null,2)],{type:'application/json'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='poopic_leaderboard.json';a.click();URL.revokeObjectURL(a.href);
+},
+
+importLeaderboard(e){
+const file=e.target.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=async ev=>{
+try{
+const data=JSON.parse(ev.target.result);
+if(!Array.isArray(data)){alert('Invalid format.');return}
+const valid=data.filter(e=>e&&typeof e.username==='string'&&typeof e.totalScore==='number'&&typeof e.timestamp==='number'&&e.categoryScores);
+if(!valid.length){alert('No valid entries found.');return}
+const lb=this.getLeaderboard();const existingIds=new Set(lb.map(x=>x.id));
+let added=0;
+for(const v of valid){
+if(!v.id)v.id=Date.now()+'_'+Math.random().toString(36).slice(2,8);
+if(!existingIds.has(v.id)){
+if(DB.ready){await DB.addEntry(v)}else{lb.push(v)}
+added++;
+}
+}
+if(!DB.ready){this.saveLeaderboard(lb);this.renderLeaderboard();this.updateTagFilter()}
+alert(`Imported ${added} new entries.`);
+}catch{alert('Failed to parse JSON file.')}
+};
+reader.readAsText(file);e.target.value='';
+},
+
+generateShareCard(){
+const s=this.state.scores;const a=this.state.analysis;const m=this.state.metrics;
+if(!s||!a)return;
+const total=a.total;
+const uname=this.getCurrentUser()||'Anonymous';
+let title='';
+if(total<=10)title='Pathetic Effort';else if(total<=20)title='Mediocre at Best';
+else if(total<=30)title='Respectable Mess';else if(total<=40)title='Absolute Carnage';
+else title='Legendary Atrocity';
+const W=420,H=620;
+const area=this.els.shareCardArea;area.classList.remove('hidden');area.innerHTML='';
+const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+area.appendChild(canvas);
+const ctx=canvas.getContext('2d');
+const grd=ctx.createLinearGradient(0,0,W,H);
+grd.addColorStop(0,'#1a1a2e');grd.addColorStop(1,'#0d0d0d');
+ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#00f5d4';ctx.font='bold 22px system-ui';ctx.textAlign='center';
+ctx.fillText('PooPic Rater',W/2,32);
+ctx.fillStyle='#e0e0e0';ctx.font='16px system-ui';ctx.fillText(uname,W/2,56);
+const bonusPts=a.checkResult&&a.checkResult.bonus?a.checkResult.bonus.points:0;
+ctx.fillStyle='#00f5d4';ctx.font='bold 44px system-ui';ctx.fillText(total+'/50'+(bonusPts>0?' (+'+bonusPts+')':''),W/2,108);
+ctx.fillStyle='#f72585';ctx.font='bold 15px system-ui';ctx.fillText(title+(bonusPts>0?' 🗿':''),W/2,130);
+ctx.fillStyle='#7b2ff7';ctx.font='13px system-ui';
+ctx.fillText('Bristol Type '+a.bristol+' | Conf: '+(m?m.confidence.label:'?'),W/2,150);
+if(a.tags.length){
+ctx.fillStyle='#a0a0a0';ctx.font='11px system-ui';
+ctx.fillText(a.tags.slice(0,3).join(' · '),W/2,168);
+}
+const barColors=['#f72585','#ff6b35','#f7c948','#4cc9f0','#7b2ff7','#00f5d4'];
+const barY=185;
+this.CATEGORIES.forEach((cat,i)=>{
+const v=s[cat]||0;const maxPts=CHECKLIST[cat]?CHECKLIST[cat].max:10;
+const y=barY+i*28;
+ctx.fillStyle='#a0a0a0';ctx.font='11px system-ui';ctx.textAlign='left';
+ctx.fillText(cat,28,y+10);
+ctx.fillStyle='#222';ctx.fillRect(150,y,200,12);
+const barW=maxPts>0?v/maxPts*200:0;
+ctx.fillStyle=barColors[i];ctx.fillRect(150,y,barW,12);
+ctx.fillStyle='#e0e0e0';ctx.font='bold 11px system-ui';ctx.textAlign='right';
+ctx.fillText(v+'/'+maxPts,W-28,y+10);
+});
+if(m){
+const cbY=barY+6*28+12;
+const cbW=200;const cbX=(W-cbW)/2;
+ctx.fillStyle='#a0a0a0';ctx.font='10px system-ui';ctx.textAlign='center';
+ctx.fillText('Colour Breakdown',W/2,cbY);
+const hue=m.hue;let cx=cbX;
+const segs=[{c:'#8B4513',v:hue.brown},{c:'#DAA520',v:hue.yellow},{c:'#2E8B57',v:hue.green},{c:'#1a1a1a',v:hue.dark},{c:'#DC143C',v:hue.red},{c:'#555',v:hue.other}];
+segs.forEach(sg=>{const sw=sg.v/100*cbW;ctx.fillStyle=sg.c;ctx.fillRect(cx,cbY+4,Math.max(sw,0),8);cx+=sw});
+}
+const dateStr=new Date().toLocaleDateString();
+ctx.fillStyle='#555';ctx.font='10px system-ui';ctx.textAlign='center';
+ctx.fillText(dateStr,W/2,H-20);
+
+if(this.state.imgData){
+const img=new Image();
+img.onload=()=>{
+const sz=65;const tx=W/2-sz/2,ty=H-sz-35;
+const side=Math.min(img.width,img.height);
+const sx=(img.width-side)/2,sy=(img.height-side)/2;
+ctx.save();
+if(this.state.blurPreview)ctx.filter='blur(10px)';
+ctx.drawImage(img,sx,sy,side,side,tx,ty,sz,sz);
+ctx.restore();
+ctx.strokeStyle='#2a2a4a';ctx.lineWidth=2;ctx.strokeRect(tx,ty,sz,sz);
+this.addDownloadBtn(area,canvas);
+};
+img.src=this.state.imgData;
+}else{this.addDownloadBtn(area,canvas)}
+},
+
+addDownloadBtn(area,canvas){
+if(area.querySelector('button'))return;
+const btn=document.createElement('button');btn.className='btn-primary btn-small';
+btn.textContent='Download PNG';btn.style.marginTop='8px';
+btn.addEventListener('click',()=>{
+const a=document.createElement('a');a.href=canvas.toDataURL('image/png');
+a.download='poopic_share.png';a.click();
+});
+area.appendChild(btn);
+},
+
+/* ===== Auth System ===== */
+simpleHash(str){
+let h=0;for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0}
+return 'h_'+Math.abs(h).toString(36)+'_'+str.length;
+},
+getUsers(){try{return JSON.parse(localStorage.getItem('poopic_users')||'[]')}catch{return[]}},
+saveUsers(u){localStorage.setItem('poopic_users',JSON.stringify(u))},
+getSession(){try{return JSON.parse(localStorage.getItem('poopic_session')||'null')}catch{return null}},
+saveSession(s){localStorage.setItem('poopic_session',JSON.stringify(s))},
+clearSession(){localStorage.removeItem('poopic_session')},
+getCurrentUser(){const s=this.getSession();return s?s.username:null},
+
+async registerUser(username,password){
+if(!username||username.length<2)return 'Username must be at least 2 characters';
+if(!password||password.length<3)return 'Password must be at least 3 characters';
+if(username.length>18)return 'Username max 18 characters';
+const hash=this.simpleHash(password);
+if(DB.ready){
+const existing=await DB.getUser(username);
+if(existing)return 'Username already taken';
+await DB.createUser(username,hash);
+}else{
+const users=this.getUsers();
+if(users.find(u=>u.username.toLowerCase()===username.toLowerCase()))return 'Username already taken';
+users.push({username,passwordHash:hash});this.saveUsers(users);
+}
+this.saveSession({username,loggedInAt:Date.now()});
+return null;
+},
+
+async loginUser(username,password){
+const hash=this.simpleHash(password);
+if(DB.ready){
+const user=await DB.getUser(username);
+if(!user)return 'Username not found';
+if(user.passwordHash!==hash)return 'Wrong password';
+this.saveSession({username:user.username,loggedInAt:Date.now()});
+}else{
+const users=this.getUsers();
+const user=users.find(u=>u.username.toLowerCase()===username.toLowerCase());
+if(!user)return 'Username not found';
+if(user.passwordHash!==hash)return 'Wrong password';
+this.saveSession({username:user.username,loggedInAt:Date.now()});
+}
+return null;
+},
+
+logout(){
+this.clearSession();
+this.updateAuthUI();
+this.hideResults();
+},
+
+updateAuthUI(){
+const user=this.getCurrentUser();
+if(user){
+this.els.authCard.classList.add('hidden');
+this.els.authBar.classList.remove('hidden');
+this.els.authBarUser.textContent=user;
+this.els.uploadCard.classList.remove('hidden');
+this.els.postingAsUser.textContent=user;
+}else{
+this.els.authCard.classList.remove('hidden');
+this.els.authBar.classList.add('hidden');
+this.els.uploadCard.classList.add('hidden');
+this.hideResults();
+}
+},
+
+async handleAuth(){
+const isRegister=this._authMode==='register';
+const username=this.els.authUsername.value.trim();
+const password=this.els.authPassword.value;
+this.els.authSubmitBtn.disabled=true;
+this.els.authSubmitBtn.textContent=isRegister?'Registering…':'Signing in…';
+try{
+const err=await(isRegister?this.registerUser(username,password):this.loginUser(username,password));
+if(err){this.showError('authError',err);return}
+this.showError('authError','');
+this.els.authUsername.value='';
+this.els.authPassword.value='';
+this.updateAuthUI();
+}catch(e){this.showError('authError','Connection error. Try again.')}
+finally{this.els.authSubmitBtn.disabled=false;this.els.authSubmitBtn.textContent=isRegister?'Register':'Sign In'}
+},
+
+toggleAuthMode(){
+this._authMode=this._authMode==='register'?'login':'register';
+this.els.authSubmitBtn.textContent=this._authMode==='register'?'Register':'Sign In';
+this.els.authToggle.textContent=this._authMode==='register'?"Already have an account? Sign In":"Don't have an account? Register";
+this.els.authCard.querySelector('h2').textContent=this._authMode==='register'?'Register':'Sign In';
+this.showError('authError','');
+},
+
+/* ===== Social Features ===== */
+async toggleLike(entryId){
+const user=this.getCurrentUser();
+if(!user)return;
+const entry=this.getLeaderboard().find(e=>e.id===entryId);
+if(!entry)return;
+if(!entry.likes)entry.likes=[];
+const idx=entry.likes.indexOf(user);
+if(idx>=0)entry.likes.splice(idx,1);
+else entry.likes.push(user);
+if(DB.ready){await DB.updateEntry(entryId,{likes:entry.likes})}
+else{this.saveLeaderboard(this.getLeaderboard())}
+},
+
+async addComment(entryId,text){
+const user=this.getCurrentUser();
+if(!user||!text.trim())return;
+const entry=this.getLeaderboard().find(e=>e.id===entryId);
+if(!entry)return;
+if(!entry.comments)entry.comments=[];
+entry.comments.push({username:user,text:text.trim(),timestamp:Date.now()});
+if(DB.ready){await DB.updateEntry(entryId,{comments:entry.comments})}
+else{this.saveLeaderboard(this.getLeaderboard())}
+},
+
+compressThumbnail(dataUrl){
+return new Promise(resolve=>{
+const img=new Image();
+img.onload=()=>{
+const sz=120;const c=document.createElement('canvas');c.width=sz;c.height=sz;
+const ctx=c.getContext('2d');
+const side=Math.min(img.width,img.height);
+const sx=(img.width-side)/2,sy=(img.height-side)/2;
+ctx.drawImage(img,sx,sy,side,side,0,0,sz,sz);
+resolve(c.toDataURL('image/jpeg',0.35));
+};
+img.onerror=()=>resolve(null);
+img.src=dataUrl;
+});
+},
+
+showError(elId,msg){
+const el=this.els[elId];
+if(msg){el.textContent=msg;el.classList.remove('hidden')}
+else{el.textContent='';el.classList.add('hidden')}
+},
+
+esc(str){const d=document.createElement('div');d.textContent=str;return d.innerHTML}
+};
+
+/* Expose for debug/testing */
+window._PP={CV,Scoring,CHECKLIST,App};
+App.init();
+})();
+</script>
+</body>
+</html>
